@@ -79,8 +79,9 @@ class _TimetableScreenState extends ConsumerState<TimetableScreen> {
     final now = clock();
     var pick = day ?? (_weekMode == null ? now : _shownDay);
     // Going from a week to days: today if it is in that week, else its Monday.
-    if (day == null && _weekMode == true && mondayOf(now) == _weekAt(_page))
+    if (day == null && _weekMode == true && mondayOf(now) == _weekAt(_page)) {
       pick = now;
+    }
     final page = _pageFor(pick, weekMode);
     if (_weekMode != null) _pager.dispose();
     _pager = PageController(initialPage: page);
@@ -167,8 +168,9 @@ class _TimetableScreenState extends ConsumerState<TimetableScreen> {
 
   @override
   Widget build(BuildContext context) {
-    if (_weekMode == null)
+    if (_weekMode == null) {
       _setMode(savedWeekMode ?? MediaQuery.sizeOf(context).width >= 600);
+    }
     final l = AppLocalizations.of(context);
     final locale = Localizations.localeOf(context).toString();
     final weekMode = _weekMode!;
@@ -236,8 +238,9 @@ class _TimetableScreenState extends ConsumerState<TimetableScreen> {
                     mondayOf(_shownDay),
                     kind: kind,
                   );
-                  if (who != null)
+                  if (who != null) {
                     setState(() => _filter = (who: who, kind: kind));
+                  }
                 },
                 itemBuilder: (_) => [
                   PopupMenuItem(value: Pick.klass, child: Text(l.classSearch)),

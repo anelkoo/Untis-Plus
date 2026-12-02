@@ -121,8 +121,9 @@ ColorScheme _subjectScheme(String key, Brightness brightness) =>
 
 /// Short title: subject, or the lesson text for events without a subject.
 String lessonTitle(Lesson l, {bool long = false}) {
-  if (l.subjects.isEmpty)
+  if (l.subjects.isEmpty) {
     return l.lessonText.isNotEmpty ? l.lessonText : l.substitutionText;
+  }
   return l.subjects
       .map((s) => long && s.longName.isNotEmpty ? s.longName : s.name)
       .join(', ');

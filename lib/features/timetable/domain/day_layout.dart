@@ -29,8 +29,9 @@ List<Placed> layoutDay(List<Lesson> lessons) {
       column++;
     }
     cluster.add((lesson: lesson, column: column));
-    if (lesson.end.isAfter(clusterEnd) || cluster.length == 1)
+    if (lesson.end.isAfter(clusterEnd) || cluster.length == 1) {
       clusterEnd = lesson.end;
+    }
   }
   if (cluster.isNotEmpty) flush();
   return result;
