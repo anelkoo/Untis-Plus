@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.3.7 (2026-12-02)
+
+### Changed
+- The zoom message is a rounded pill at the bottom. A new value replaces the old one right away instead of queueing.
+
 ## 0.3.6 (2026-12-02)
 
 ### Added

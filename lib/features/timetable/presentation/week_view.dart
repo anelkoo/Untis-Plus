@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:math' as math;
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -313,16 +314,63 @@ class WeekGrid extends StatelessWidget {
 
 /// Sets the zoom of the week grid and shows it for a moment, e.g. "110%".
 void zoomWeek(BuildContext context, double zoom) {
-  if (!setWeekZoom(zoom)) return;
-  ScaffoldMessenger.of(context)
-    ..hideCurrentSnackBar()
-    ..showSnackBar(
-      SnackBar(
-        content: Text('${(weekZoom.value * 100).round()}%', textAlign: .center),
-        width: 120,
-        duration: const Duration(milliseconds: 800),
+  if (setWeekZoom(zoom)) showToast(context, '${(weekZoom.value * 100).round()}%');
+}
+
+OverlayEntry? _toast;
+Timer? _toastTimer;
+final _toastText = ValueNotifier('');
+
+/// A small message at the bottom. A new one replaces the one on screen at once, nothing queues up.
+void showToast(BuildContext context, String text) {
+  _toastText.value = text;
+  if (_toast == null) {
+    _toast = OverlayEntry(builder: (_) => const _Toast());
+    Overlay.of(context).insert(_toast!);
+  }
+  _toastTimer?.cancel();
+  _toastTimer = Timer(const Duration(milliseconds: 900), () {
+    _toast?.remove();
+    _toast = null;
+  });
+}
+
+class _Toast extends StatelessWidget {
+  const _Toast();
+
+  @override
+  Widget build(BuildContext context) {
+    final scheme = Theme.of(context).colorScheme;
+    return Align(
+      alignment: const Alignment(0, 0.8),
+      child: IgnorePointer(
+        child: TweenAnimationBuilder<double>(
+          tween: Tween(begin: 0, end: 1),
+          duration: const Duration(milliseconds: 150),
+          builder: (context, t, child) => Opacity(opacity: t, child: child),
+          child: Material(
+            color: scheme.inverseSurface,
+            elevation: 6,
+            shape: const StadiumBorder(),
+            child: Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 12),
+              child: ValueListenableBuilder(
+                valueListenable: _toastText,
+                builder: (context, text, _) => Text(
+                  text,
+                  style: Theme.of(context).textTheme.titleMedium?.copyWith(
+                    color: scheme.onInverseSurface,
+                    fontWeight: .w600,
+                    fontFeatures: const [FontFeature.tabularFigures()],
+                  ),
+                ),
+              ),
+            ),
+          ),
+        ),
       ),
     );
+  }
 }
 
 /// Two fingers zoom the week grid; a single finger still scrolls and swipes.
