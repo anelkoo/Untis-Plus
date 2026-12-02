@@ -16,11 +16,15 @@ class DayList extends StatelessWidget {
     required this.day,
     required this.lessons,
     required this.now,
+    this.periods = const [],
     this.showClasses = false,
     this.holidays = const [],
   });
 
   final DateTime day;
+
+  /// Start times of the school's periods, for the numbers on cancelled bars; taken from [lessons] when empty.
+  final List<int> periods;
 
   /// In a teacher's timetable, rows name the class instead of the teacher.
   final bool showClasses;
@@ -33,23 +37,33 @@ class DayList extends StatelessWidget {
     final l = AppLocalizations.of(context);
     final holiday = holidayOn(holidays, day);
     final locale = Localizations.localeOf(context).toString();
-    final today = lessons
-        .where((x) => DateUtils.isSameDay(x.start, day))
-        .toList()
-      ..sort((a, b) => a.start.compareTo(b.start));
-    // Latest end so far, so a lesson running parallel to another doesn't fake a break.
-    final latestEnd = <DateTime>[];
-    for (final x in today) {
-      latestEnd.add(
-        latestEnd.isEmpty || x.end.isAfter(latestEnd.last) ? x.end : latestEnd.last,
-      );
+    final today =
+        lessons.where((x) => DateUtils.isSameDay(x.start, day)).toList()
+          ..sort((a, b) => a.start.compareTo(b.start));
+    // Overlapping lessons (a substitution next to the lesson it replaces) form one group,
+    // shown side by side like in the week view.
+    final bars = cancelledBars(today);
+    final grid = periods.isEmpty ? periodStarts(lessons) : periods;
+    final groups = <List<Lesson>>[];
+    var groupEnd = DateTime(0);
+    for (final x in today.where((x) => !bars.contains(x))) {
+      if (groups.isEmpty || !x.start.isBefore(groupEnd)) {
+        groups.add([x]);
+        groupEnd = x.end;
+      } else {
+        groups.last.add(x);
+        if (x.end.isAfter(groupEnd)) groupEnd = x.end;
+      }
     }
+    DateTime endOf(List<Lesson> g) =>
+        g.map((x) => x.end).reduce((a, b) => a.isAfter(b) ? a : b);
     final nn = nowNext(today, now);
     return ListView(
       physics: const AlwaysScrollableScrollPhysics(),
       padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
       children: [
-        if (nn.now != null || nn.next != null)
+        if (!look.value.contains(Look.hideNowNext) &&
+            (nn.now != null || nn.next != null))
           Card.filled(
             margin: const EdgeInsets.only(bottom: 12),
             child: Padding(
@@ -114,25 +128,57 @@ class DayList extends StatelessWidget {
                     },
                   ),
           ),
-        for (final (i, lesson) in today.indexed) ...[
-          if (i > 0 && lesson.start.difference(latestEnd[i - 1]) >= _minBreak)
+        for (final (i, group) in groups.indexed) ...[
+          if (i > 0 &&
+              group.first.start.difference(endOf(groups[i - 1])) >= _minBreak)
             _BreakRow(
               label: l.breakLabel(
-                DateFormat.Hm(locale).format(latestEnd[i - 1]),
-                DateFormat.Hm(locale).format(lesson.start),
+                DateFormat.Hm(locale).format(endOf(groups[i - 1])),
+                DateFormat.Hm(locale).format(group.first.start),
               ),
             ),
-          _LessonRow(
-            lesson: lesson,
-            locale: locale,
-            showClasses: showClasses,
-            now: now,
-          ),
+          if (group.length == 1 && !bars.any((b) => _overlaps(b, group.first)))
+            _LessonRow(lesson: group.first, locale: locale, showClasses: showClasses, now: now)
+          else
+            IntrinsicHeight(
+              child: Row(
+                crossAxisAlignment: .stretch,
+                children: [
+                  // The cancelled hours of the replaced lesson: one numbered bar each.
+                  SizedBox(
+                    width: 32,
+                    child: Column(
+                      children: [
+                        for (final b in bars.where((b) => group.any((x) => _overlaps(b, x))))
+                          Expanded(
+                            child: Padding(
+                              padding: const EdgeInsets.only(right: 4, bottom: 4),
+                              child: CancelledBar(lesson: b, number: periodOf(grid, b)),
+                            ),
+                          ),
+                      ],
+                    ),
+                  ),
+                  for (final lesson in group)
+                    Expanded(
+                      child: _LessonRow(
+                        lesson: lesson,
+                        locale: locale,
+                        showClasses: showClasses,
+                        now: now,
+                        compact: group.length > 1,
+                      ),
+                    ),
+                ],
+              ),
+            ),
         ],
       ],
     );
   }
 }
+
+bool _overlaps(Lesson a, Lesson b) => a.start.isBefore(b.end) && b.start.isBefore(a.end);
 
 const _minBreak = Duration(minutes: 15);
 
@@ -207,8 +253,11 @@ class _LessonRow extends ConsumerWidget {
     required this.locale,
     required this.showClasses,
     required this.now,
+    this.compact = false,
   });
 
+  /// Side by side with another lesson: the times go under the title instead of a column.
+  final bool compact;
   final DateTime now;
   final Lesson lesson;
   final String locale;
@@ -220,7 +269,10 @@ class _LessonRow extends ConsumerWidget {
     final homework = ref.watch(lessonHomeworkProvider(lesson));
     final colors = lessonColors(context, lesson);
     // Exams and colours the user picked fill the row; with the week design every lesson sits on its colour.
-    final filled = colors.solid || !look.value.contains(Look.modernCards);
+    final filled =
+        colors.solid ||
+        !look.value.contains(Look.modernCards) ||
+        customLessonBackground;
     var theme = Theme.of(context);
     // On a filled background every text and icon takes the card's text colour.
     if (filled) {
@@ -271,24 +323,25 @@ class _LessonRow extends ConsumerWidget {
               child: Row(
                 crossAxisAlignment: .stretch,
                 children: [
-                  SizedBox(
-                    width: 48,
-                    child: Column(
-                      crossAxisAlignment: .start,
-                      children: [
-                        Text(
-                          DateFormat.Hm(locale).format(lesson.start),
-                          style: theme.textTheme.labelLarge,
-                        ),
-                        Text(
-                          DateFormat.Hm(locale).format(lesson.end),
-                          style: theme.textTheme.labelSmall?.copyWith(
-                            color: theme.colorScheme.onSurfaceVariant,
+                  if (!compact)
+                    SizedBox(
+                      width: 48,
+                      child: Column(
+                        crossAxisAlignment: .start,
+                        children: [
+                          Text(
+                            DateFormat.Hm(locale).format(lesson.start),
+                            style: theme.textTheme.labelLarge,
                           ),
-                        ),
-                      ],
+                          Text(
+                            DateFormat.Hm(locale).format(lesson.end),
+                            style: theme.textTheme.labelSmall?.copyWith(
+                              color: theme.colorScheme.onSurfaceVariant,
+                            ),
+                          ),
+                        ],
+                      ),
                     ),
-                  ),
                   Container(
                     width: 6,
                     margin: const EdgeInsets.only(right: 12),
@@ -336,6 +389,11 @@ class _LessonRow extends ConsumerWidget {
                               ],
                             ),
                           ),
+                        if (compact)
+                          Text(
+                            timeRange(lesson, locale),
+                            style: theme.textTheme.labelMedium,
+                          ),
                         if (details.isNotEmpty)
                           Text(
                             details,
@@ -351,7 +409,13 @@ class _LessonRow extends ConsumerWidget {
                               children: [
                                 const Icon(Icons.menu_book_outlined, size: 16),
                                 const SizedBox(width: 4),
-                                Expanded(child: Text(h.text, maxLines: 2, overflow: .ellipsis)),
+                                Expanded(
+                                  child: Text(
+                                    h.text,
+                                    maxLines: 2,
+                                    overflow: .ellipsis,
+                                  ),
+                                ),
                               ],
                             ),
                           ),

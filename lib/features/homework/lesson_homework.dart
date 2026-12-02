@@ -14,6 +14,7 @@ final lessonHomeworkProvider = Provider.autoDispose.family<List<Homework>, Lesso
   final lessons = ref.watch(weekProvider(me, mondayOf(lesson.start))).value?.lessons ?? const <Lesson>[];
   return [
     for (final h in open)
-      if (lessonFor((start: h.due, end: null, subject: h.subject), lessons) == lesson) h,
+      // Matched by id and start: a merged double period has a later end than the lesson in the week.
+      if (lessonFor((start: h.due, end: null, subject: h.subject), lessons) case final l? when l.id == lesson.id && l.start == lesson.start) h,
   ];
 });

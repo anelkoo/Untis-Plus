@@ -264,6 +264,9 @@ class AppLocalizationsEn extends AppLocalizations {
       'Modern lesson design (stripe instead of filled cards)';
 
   @override
+  String get lookHideNowNext => 'Hide Now and Next in the day view';
+
+  @override
   String get widgetNoLessons => 'No lessons in the next days';
 
   @override
@@ -310,6 +313,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get colorAccent => 'App accent colour';
 
   @override
+  String get colorLessonBackground => 'Lesson without changes';
+
+  @override
   String get colorExam => 'Exam';
 
   @override
@@ -332,12 +338,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get colorSample => 'Sample';
-
-  @override
-  String get colorHue => 'Hue';
-
-  @override
-  String get colorSaturation => 'Saturation';
 
   @override
   String get colorBrightness => 'Brightness';

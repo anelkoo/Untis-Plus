@@ -66,6 +66,7 @@ int _startDate(FakeServer server) =>
         as int;
 
 void main() {
+  setUp(() => savedWeekMode = null); // a test that switches view must not decide the next one
   testWidgets('wide screens open the week grid; tapping a lesson shows its details', (tester) async {
     final server = await _open(tester, width: 1000);
     expect(_startDate(server), 20261123);

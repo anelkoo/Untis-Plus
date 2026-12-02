@@ -1,5 +1,23 @@
 # Changelog
 
+## 0.3.5 (2026-12-02)
+
+### Added
+- Zoom the week view with two fingers (or Ctrl and + or -). A short message shows the zoom in %, and it is remembered.
+- Colour setting for the background of lessons without a change.
+- Setting to hide the Now and Next card in the day view.
+
+### Changed
+- Back-to-back lessons that are identical (same subject, teacher, room and no change or test) show as one long lesson.
+- The colour picker is a colour wheel with a brightness slider.
+- Cancelled lessons are muted red by default.
+- Lessons in the modern design sit on a lighter gray.
+- When a lesson is replaced, the new one takes most of the column and each cancelled hour is a thin bar with its period number in the cancelled colour, like in WebUntis (week and day view).
+
+### Fixed
+- The settings list no longer hides behind the Android navigation bar.
+- The app remembers whether you were on the day or the week view.
+
 ## 0.3.4 (2026-11-26)
 
 ### Added

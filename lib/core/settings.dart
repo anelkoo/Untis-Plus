@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
 import 'dart:ui' show Color;
@@ -8,15 +9,24 @@ import 'package:path_provider/path_provider.dart';
 import 'data_dir.dart';
 
 /// Look toggles from the settings screen.
-enum Look { sameColor, modernCards }
+enum Look { sameColor, modernCards, hideNowNext }
 
 /// Things whose colour the user can change. A slot without an entry keeps its default.
-enum Slot { accent, exam, substitution, roomChange, cancelled, irregular, holiday }
+enum Slot { accent, lessonBackground, exam, substitution, roomChange, cancelled, irregular, holiday }
 
 /// The toggles that are on, and the colours the user picked. Each is a small JSON file in the
 /// app support folder.
 final look = ValueNotifier<Set<Look>>({});
 final colors = ValueNotifier<Map<Slot, Color>>({});
+
+/// Zoom of the week grid: 1 fits the screen, up to [maxZoom] times taller.
+final weekZoom = ValueNotifier<double>(1);
+const maxZoom = 3.0;
+
+/// The day/week choice from last time; null until the user has picked one.
+bool? savedWeekMode;
+
+bool get customLessonBackground => colors.value.containsKey(Slot.lessonBackground);
 
 Future<File> _file(String name) async => File('${(await dataDir(getApplicationSupportDirectory)).path}/$name.json');
 
@@ -37,11 +47,35 @@ Future<void> loadSettings() async {
     // See above.
   }
   try {
+    savedWeekMode = jsonDecode(await (await _file('view')).readAsString()) as bool;
+  } on Object {
+    // See above.
+  }
+  try {
+    weekZoom.value = (jsonDecode(await (await _file('zoom')).readAsString()) as num).toDouble().clamp(1.0, maxZoom);
+  } on Object {
+    // See above.
+  }
+  try {
     final saved = jsonDecode(await (await _file('colors')).readAsString()) as Map;
     colors.value = {for (final s in Slot.values) if (saved[s.name] case final int argb) s: Color(argb)};
   } on Object {
     // See above.
   }
+}
+
+Future<void> saveWeekMode(bool week) {
+  savedWeekMode = week;
+  return _save('view', week);
+}
+
+/// Zooms the week grid in 5 % steps; false when that changes nothing.
+bool setWeekZoom(double zoom) {
+  final z = ((zoom * 20).round() / 20).clamp(1.0, maxZoom);
+  if (z == weekZoom.value) return false;
+  weekZoom.value = z;
+  unawaited(_save('zoom', z));
+  return true;
 }
 
 Future<void> toggleLook(Look option) async {

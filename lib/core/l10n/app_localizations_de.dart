@@ -265,6 +265,9 @@ class AppLocalizationsDe extends AppLocalizations {
       'Modernes Design für Stunden (Streifen statt Farbfläche)';
 
   @override
+  String get lookHideNowNext => '„Jetzt“ und „Danach“ im Tag ausblenden';
+
+  @override
   String get widgetNoLessons => 'Keine Stunden in den nächsten Tagen';
 
   @override
@@ -311,6 +314,9 @@ class AppLocalizationsDe extends AppLocalizations {
   String get colorAccent => 'Akzentfarbe der App';
 
   @override
+  String get colorLessonBackground => 'Stunde ohne Änderung';
+
+  @override
   String get colorExam => 'Prüfung';
 
   @override
@@ -333,12 +339,6 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get colorSample => 'Beispiel';
-
-  @override
-  String get colorHue => 'Farbton';
-
-  @override
-  String get colorSaturation => 'Sättigung';
 
   @override
   String get colorBrightness => 'Helligkeit';

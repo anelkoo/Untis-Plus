@@ -518,6 +518,12 @@ abstract class AppLocalizations {
   /// **'Modernes Design für Stunden (Streifen statt Farbfläche)'**
   String get lookModern;
 
+  /// No description provided for @lookHideNowNext.
+  ///
+  /// In de, this message translates to:
+  /// **'„Jetzt“ und „Danach“ im Tag ausblenden'**
+  String get lookHideNowNext;
+
   /// No description provided for @widgetNoLessons.
   ///
   /// In de, this message translates to:
@@ -602,6 +608,12 @@ abstract class AppLocalizations {
   /// **'Akzentfarbe der App'**
   String get colorAccent;
 
+  /// No description provided for @colorLessonBackground.
+  ///
+  /// In de, this message translates to:
+  /// **'Stunde ohne Änderung'**
+  String get colorLessonBackground;
+
   /// No description provided for @colorExam.
   ///
   /// In de, this message translates to:
@@ -649,18 +661,6 @@ abstract class AppLocalizations {
   /// In de, this message translates to:
   /// **'Beispiel'**
   String get colorSample;
-
-  /// No description provided for @colorHue.
-  ///
-  /// In de, this message translates to:
-  /// **'Farbton'**
-  String get colorHue;
-
-  /// No description provided for @colorSaturation.
-  ///
-  /// In de, this message translates to:
-  /// **'Sättigung'**
-  String get colorSaturation;
 
   /// No description provided for @colorBrightness.
   ///

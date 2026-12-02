@@ -3,7 +3,14 @@ import 'package:freezed_annotation/freezed_annotation.dart';
 part 'lesson.freezed.dart';
 
 /// [substitution]: another teacher or subject. [roomChange]: only the room differs.
-enum LessonStatus { regular, cancelled, substitution, roomChange, irregular, exam }
+enum LessonStatus {
+  regular,
+  cancelled,
+  substitution,
+  roomChange,
+  irregular,
+  exam,
+}
 
 /// A class, teacher, subject or room. [original] is set when it replaces another one
 /// (WebUntis `orgid`/`orgname`), e.g. the teacher who was planned before a substitution.
@@ -31,6 +38,7 @@ abstract class Lesson with _$Lesson {
     @Default('') String lessonText,
     @Default('') String substitutionText,
     @Default('') String info,
+
     /// The school's exam type, e.g. "SMÜP", when an exam falls on this lesson.
     @Default('') String examType,
   }) = _Lesson;
@@ -39,12 +47,17 @@ abstract class Lesson with _$Lesson {
 /// Parses a raw `getTimetable` result, sorted by start. A period that doesn't parse is
 /// skipped so one odd entry can't hide the whole week. getTimetable doesn't mark exams, so
 /// lessons overlapping an entry of [exams] (from `/api/exams`) become exams.
-List<Lesson> parseLessons(List<dynamic> periods, [List<dynamic> exams = const []]) {
+List<Lesson> parseLessons(
+  List<dynamic> periods, [
+  List<dynamic> exams = const [],
+]) {
   final spans = [for (final e in exams) ?_tryExam(e)];
   return [
     for (final p in periods)
       if (_tryParse(p) case final lesson?)
-        switch (spans.where((e) => e.start.isBefore(lesson.end) && lesson.start.isBefore(e.end))) {
+        switch (spans.where(
+          (e) => e.start.isBefore(lesson.end) && lesson.start.isBefore(e.end),
+        )) {
           final hits when hits.isNotEmpty && lesson.status != .cancelled =>
             lesson.copyWith(status: .exam, examType: hits.first.type),
           _ => lesson,
@@ -56,7 +69,8 @@ typedef Exam = ({DateTime start, DateTime end, String type, String subject});
 
 /// Raw `/api/exams` entries, sorted by start; odd entries are skipped.
 List<Exam> parseExams(List<dynamic> exams) =>
-    [for (final e in exams) ?_tryExam(e)]..sort((a, b) => a.start.compareTo(b.start));
+    [for (final e in exams) ?_tryExam(e)]
+      ..sort((a, b) => a.start.compareTo(b.start));
 
 Exam? _tryExam(Object? e) {
   try {
@@ -114,7 +128,9 @@ Lesson _parse(Map<String, dynamic> p) {
 typedef Holiday = ({String name, DateTime start, DateTime end});
 
 /// Parses a raw `getHolidays` result, skipping entries that don't parse.
-List<Holiday> parseHolidays(List<dynamic> raw) => [for (final h in raw) ?_tryHoliday(h)];
+List<Holiday> parseHolidays(List<dynamic> raw) => [
+  for (final h in raw) ?_tryHoliday(h),
+];
 
 Holiday? _tryHoliday(Object? h) {
   try {
@@ -133,30 +149,38 @@ Holiday? _tryHoliday(Object? h) {
 /// The holiday that covers [day], if any.
 Holiday? holidayOn(List<Holiday> holidays, DateTime day) {
   final d = DateTime(day.year, day.month, day.day);
-  return holidays.where((h) => !d.isBefore(h.start) && !d.isAfter(h.end)).firstOrNull;
+  return holidays
+      .where((h) => !d.isBefore(h.start) && !d.isAfter(h.end))
+      .firstOrNull;
 }
 
 /// WebUntis dates are ints like 20261123 and times ints like 755 (07:55). Local time.
-DateTime _at(int date, int hhmm) =>
-    DateTime(date ~/ 10000, date ~/ 100 % 100, date % 100, hhmm ~/ 100, hhmm % 100);
+DateTime _at(int date, int hhmm) => DateTime(
+  date ~/ 10000,
+  date ~/ 100 % 100,
+  date % 100,
+  hhmm ~/ 100,
+  hhmm % 100,
+);
 
 List<Named> _names(Object? list) => [
-      for (final e in (list as List?) ?? const [])
-        Named(
-          id: (e['id'] as num).toInt(),
-          name: '${e['name'] ?? ''}',
-          longName: '${e['longname'] ?? ''}',
-          original: e['orgid'] == null ? null : '${e['orgname'] ?? ''}',
-        ),
-    ];
+  for (final e in (list as List?) ?? const [])
+    Named(
+      id: (e['id'] as num).toInt(),
+      name: '${e['name'] ?? ''}',
+      longName: '${e['longname'] ?? ''}',
+      original: e['orgid'] == null ? null : '${e['orgname'] ?? ''}',
+    ),
+];
 
 /// Parses the REST timetable view (`/api/rest/view/v1/timetable/entries`) of one class. Unlike
 /// getTimetable it is open to students for other classes and includes teachers, which is
 /// what teacher timetables are built from. [klass] is added to every lesson's classes.
 List<Lesson> parseRestWeek(Map<String, dynamic> json, Named klass) => [
-      for (final day in (json['days'] as List?) ?? const [])
-        for (final entry in (day['gridEntries'] as List?) ?? const []) ?_tryParseRest(entry, klass),
-    ]..sort((a, b) => a.start.compareTo(b.start));
+  for (final day in (json['days'] as List?) ?? const [])
+    for (final entry in (day['gridEntries'] as List?) ?? const [])
+      ?_tryParseRest(entry, klass),
+]..sort((a, b) => a.start.compareTo(b.start));
 
 Lesson? _tryParseRest(Object? e, Named klass) {
   try {
@@ -167,20 +191,28 @@ Lesson? _tryParseRest(Object? e, Named klass) {
         final current = p['current'] as Map?;
         final removed = p['removed'] as Map?;
         final shown = current ?? removed!;
-        byType.putIfAbsent('${shown['type']}', () => []).add(Named(
-              id: 0,
-              name: '${shown['shortName'] ?? ''}',
-              longName: '${shown['longName'] ?? ''}',
-              original: current != null && removed != null ? '${removed['shortName'] ?? ''}' : null,
-            ));
+        byType
+            .putIfAbsent('${shown['type']}', () => [])
+            .add(
+              Named(
+                id: 0,
+                name: '${shown['shortName'] ?? ''}',
+                longName: '${shown['longName'] ?? ''}',
+                original: current != null && removed != null
+                    ? '${removed['shortName'] ?? ''}'
+                    : null,
+              ),
+            );
       }
     }
     final classes = byType['CLASS'] ?? [];
     final duration = m['duration'] as Map;
     final status = '${m['status']}';
     final type = '${m['type']}';
-    bool moved(bool Function(String) typeMatches) =>
-        byType.entries.where((e) => typeMatches(e.key)).expand((e) => e.value).any((n) => n.original != null);
+    bool moved(bool Function(String) typeMatches) => byType.entries
+        .where((e) => typeMatches(e.key))
+        .expand((e) => e.value)
+        .any((n) => n.original != null);
     final replaced = moved((t) => t != 'ROOM');
     final roomMoved = moved((t) => t == 'ROOM');
     return Lesson(
@@ -213,13 +245,47 @@ Lesson? _tryParseRest(Object? e, Named klass) {
 List<Lesson> mergeClassLessons(Iterable<Lesson> lessons) {
   final merged = <String, Lesson>{};
   for (final l in lessons) {
-    final key = [l.start, l.end, joinNamesOf(l.subjects), joinNamesOf(l.teachers), joinNamesOf(l.rooms)].join('|');
+    final key = [
+      l.start,
+      l.end,
+      joinNamesOf(l.subjects),
+      joinNamesOf(l.teachers),
+      joinNamesOf(l.rooms),
+    ].join('|');
     final seen = merged[key];
     merged[key] = seen == null
         ? l
-        : seen.copyWith(classes: [...seen.classes, ...l.classes.where((c) => !seen.classes.any((s) => s.name == c.name))]);
+        : seen.copyWith(
+            classes: [
+              ...seen.classes,
+              ...l.classes.where(
+                (c) => !seen.classes.any((s) => s.name == c.name),
+              ),
+            ],
+          );
   }
   return merged.values.toList()..sort((a, b) => a.start.compareTo(b.start));
 }
 
 String joinNamesOf(List<Named> names) => names.map((n) => n.name).join(',');
+
+/// Cancelled lessons stay single so each keeps its own period bar. Joins back-to-back lessons that are the same in everything but their time (a double
+/// period) into one long lesson. A test, a room change or any other difference keeps them apart.
+List<Lesson> mergeDoubles(List<Lesson> lessons) {
+  final out = <Lesson>[];
+  for (final l in [...lessons]..sort((a, b) => a.start.compareTo(b.start))) {
+    final i = out.lastIndexWhere((m) {
+      final gap = l.start.difference(m.end);
+      return l.status != .cancelled &&
+          !gap.isNegative &&
+          gap < const Duration(minutes: 15) &&
+          m.copyWith(id: l.id, start: l.start, end: l.end) == l;
+    });
+    if (i < 0) {
+      out.add(l);
+    } else {
+      out[i] = out[i].copyWith(end: l.end);
+    }
+  }
+  return out;
+}

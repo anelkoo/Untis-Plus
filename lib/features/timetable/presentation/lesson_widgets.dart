@@ -11,8 +11,8 @@ import '../domain/lesson.dart';
 /// Colours for a lesson card. Each subject gets its own stable hue; the container/on-container
 /// pair from Material's tonal palette keeps the text readable in light and dark mode.
 /// [solid] is set when the whole card is one flat colour (exams, or a colour the user picked).
-({Color background, Color foreground, Color accent, Color? border, bool solid}) lessonColors(
-    BuildContext context, Lesson lesson) {
+({Color background, Color foreground, Color accent, Color? border, bool solid})
+lessonColors(BuildContext context, Lesson lesson) {
   final scheme = Theme.of(context).colorScheme;
   final slot = switch (lesson.status) {
     .regular => null,
@@ -24,30 +24,40 @@ import '../domain/lesson.dart';
   };
   // Exams and changes must be impossible to miss: a flat fill with readable text, unless the user chose another colour.
   // Exams are pure yellow with black text (19.6:1).
-  final fill = colors.value[slot] ??
+  final fill =
+      colors.value[slot] ??
       switch (lesson.status) {
         .exam => examYellow,
         .substitution || .irregular => scheme.tertiary,
         .roomChange => scheme.secondary,
+        .cancelled => cancelledRed,
         _ => null,
       };
   if (fill != null) {
     final fg = readableOn(fill);
-    return (background: fill, foreground: fg, accent: fg, border: lesson.status == .cancelled ? null : fg, solid: true);
-  }
-  if (lesson.status == .cancelled) {
     return (
-      background: scheme.surfaceContainerHighest,
-      foreground: scheme.onSurfaceVariant,
-      accent: scheme.outlineVariant,
-      border: null,
-      solid: false,
+      background: fill,
+      foreground: fg,
+      accent: fg,
+      border: lesson.status == .cancelled ? null : fg,
+      solid: true,
     );
   }
-  final subject = look.value.contains(Look.sameColor) ? scheme : _subjectScheme(_subjectKey(lesson), scheme.brightness);
+  final subject = look.value.contains(Look.sameColor)
+      ? scheme
+      : _subjectScheme(_subjectKey(lesson), scheme.brightness);
+  final modern = look.value.contains(Look.modernCards);
+  final custom = colors.value[Slot.lessonBackground];
   return (
-    background: subject.primaryContainer,
-    foreground: subject.onPrimaryContainer,
+    // Modern cards sit on a gray a step lighter than the page, so they stand out from it.
+    background:
+        custom ??
+        (modern ? scheme.surfaceContainerHigh : subject.primaryContainer),
+    foreground: custom != null
+        ? readableOn(custom)
+        : modern
+        ? scheme.onSurface
+        : subject.onPrimaryContainer,
     accent: subject.primary,
     border: switch (lesson.status) {
       .substitution || .irregular => scheme.tertiary,
@@ -60,7 +70,9 @@ import '../domain/lesson.dart';
 
 /// Black or white, whichever reads better on [background].
 Color readableOn(Color background) =>
-    ThemeData.estimateBrightnessForColor(background) == Brightness.dark ? Colors.white : Colors.black;
+    ThemeData.estimateBrightnessForColor(background) == Brightness.dark
+    ? Colors.white
+    : Colors.black;
 
 /// School holidays: a solid block, so lesson lines and the grid don't show through.
 ({Color background, Color foreground}) holidayColors(BuildContext context) {
@@ -68,15 +80,23 @@ Color readableOn(Color background) =>
   final custom = colors.value[Slot.holiday];
   return custom != null
       ? (background: custom, foreground: readableOn(custom))
-      : (background: scheme.tertiaryContainer, foreground: scheme.onTertiaryContainer);
+      : (
+          background: scheme.tertiaryContainer,
+          foreground: scheme.onTertiaryContainer,
+        );
 }
 
 const examYellow = Color(0xFFFFFF00);
 
-String _subjectKey(Lesson l) => l.subjects.isEmpty ? l.lessonText : l.subjects.first.name;
+/// Muted red, close to how WebUntis shows cancelled lessons.
+const cancelledRed = Color(0xFFE49A9A);
+
+String _subjectKey(Lesson l) =>
+    l.subjects.isEmpty ? l.lessonText : l.subjects.first.name;
 
 final _schemes = <(String, Brightness), ColorScheme>{};
-ColorScheme _subjectScheme(String key, Brightness brightness) => _schemes.putIfAbsent((key, brightness), () {
+ColorScheme _subjectScheme(String key, Brightness brightness) =>
+    _schemes.putIfAbsent((key, brightness), () {
       // Golden-angle steps, so similar names like "D" and "E" get clearly different hues.
       final hash = key.codeUnits.fold(7, (h, c) => (h * 31 + c) % 1000003);
       final hue = hash * 137.508 % 360;
@@ -87,19 +107,25 @@ ColorScheme _subjectScheme(String key, Brightness brightness) => _schemes.putIfA
     });
 
 /// Status as icon plus text, so it never depends on colour alone.
-({IconData icon, String label})? lessonStatus(AppLocalizations l, Lesson lesson) => switch (lesson.status) {
-      .regular => null,
-      .cancelled => (icon: Icons.block, label: l.statusCancelled),
-      .substitution => (icon: Icons.swap_horiz, label: l.statusSubstitution),
-      .roomChange => (icon: Icons.meeting_room_outlined, label: l.statusRoomChange),
-      .irregular => (icon: Icons.info_outline, label: l.statusIrregular),
-      .exam => (icon: Icons.assignment_outlined, label: l.statusExam),
-    };
+({IconData icon, String label})? lessonStatus(
+  AppLocalizations l,
+  Lesson lesson,
+) => switch (lesson.status) {
+  .regular => null,
+  .cancelled => (icon: Icons.block, label: l.statusCancelled),
+  .substitution => (icon: Icons.swap_horiz, label: l.statusSubstitution),
+  .roomChange => (icon: Icons.meeting_room_outlined, label: l.statusRoomChange),
+  .irregular => (icon: Icons.info_outline, label: l.statusIrregular),
+  .exam => (icon: Icons.assignment_outlined, label: l.statusExam),
+};
 
 /// Short title: subject, or the lesson text for events without a subject.
 String lessonTitle(Lesson l, {bool long = false}) {
-  if (l.subjects.isEmpty) return l.lessonText.isNotEmpty ? l.lessonText : l.substitutionText;
-  return l.subjects.map((s) => long && s.longName.isNotEmpty ? s.longName : s.name).join(', ');
+  if (l.subjects.isEmpty)
+    return l.lessonText.isNotEmpty ? l.lessonText : l.substitutionText;
+  return l.subjects
+      .map((s) => long && s.longName.isNotEmpty ? s.longName : s.name)
+      .join(', ');
 }
 
 String joinNames(List<Named> names) => names.map((n) => n.name).join(', ');
@@ -108,12 +134,12 @@ String timeRange(Lesson l, String locale) =>
     '${DateFormat.Hm(locale).format(l.start)}–${DateFormat.Hm(locale).format(l.end)}';
 
 String semanticsLabel(AppLocalizations l, Lesson lesson, String locale) => [
-      lessonTitle(lesson, long: true),
-      timeRange(lesson, locale),
-      joinNames(lesson.rooms),
-      joinNames(lesson.teachers),
-      ?lessonStatus(l, lesson)?.label,
-    ].where((s) => s.isNotEmpty).join(', ');
+  lessonTitle(lesson, long: true),
+  timeRange(lesson, locale),
+  joinNames(lesson.rooms),
+  joinNames(lesson.teachers),
+  ?lessonStatus(l, lesson)?.label,
+].where((s) => s.isNotEmpty).join(', ');
 
 void showLessonDetails(BuildContext context, Lesson lesson) {
   final l = AppLocalizations.of(context);
@@ -122,16 +148,25 @@ void showLessonDetails(BuildContext context, Lesson lesson) {
   final scheme = Theme.of(context).colorScheme;
 
   Widget names(IconData icon, String label, List<Named> list) => ListTile(
-        leading: Icon(icon),
-        title: Text(list
-            .map((n) => [
-                  if (n.longName.isNotEmpty && n.longName != n.name) '${n.name} (${n.longName})' else n.name,
-                  if (n.original != null && n.original!.isNotEmpty) l.insteadOf(n.original!),
-                ].join(' · '))
-            .join('\n')),
-        subtitle: Text(label),
-      );
-  Widget text(IconData icon, String value) => ListTile(leading: Icon(icon), title: Text(value));
+    leading: Icon(icon),
+    title: Text(
+      list
+          .map(
+            (n) => [
+              if (n.longName.isNotEmpty && n.longName != n.name)
+                '${n.name} (${n.longName})'
+              else
+                n.name,
+              if (n.original != null && n.original!.isNotEmpty)
+                l.insteadOf(n.original!),
+            ].join(' · '),
+          )
+          .join('\n'),
+    ),
+    subtitle: Text(label),
+  );
+  Widget text(IconData icon, String value) =>
+      ListTile(leading: Icon(icon), title: Text(value));
 
   showAdaptiveSheet<void>(
     context,
@@ -141,31 +176,87 @@ void showLessonDetails(BuildContext context, Lesson lesson) {
         padding: const EdgeInsets.only(bottom: 16),
         children: [
           ListTile(
-            title: Text(lessonTitle(lesson, long: true), style: Theme.of(context).textTheme.titleLarge),
-            subtitle: Text('${DateFormat.MMMMEEEEd(locale).format(lesson.start)} · ${timeRange(lesson, locale)}'),
+            title: Text(
+              lessonTitle(lesson, long: true),
+              style: Theme.of(context).textTheme.titleLarge,
+            ),
+            subtitle: Text(
+              '${DateFormat.MMMMEEEEd(locale).format(lesson.start)} · ${timeRange(lesson, locale)}',
+            ),
           ),
           if (status != null)
             ListTile(
-              leading: Icon(status.icon, color: lesson.status == .exam ? scheme.error : scheme.tertiary),
-              title: Text([status.label, lesson.examType].where((s) => s.isNotEmpty).join(' · ')),
+              leading: Icon(
+                status.icon,
+                color: lesson.status == .exam ? scheme.error : scheme.tertiary,
+              ),
+              title: Text(
+                [
+                  status.label,
+                  lesson.examType,
+                ].where((s) => s.isNotEmpty).join(' · '),
+              ),
             ),
-          if (lesson.teachers.isNotEmpty) names(Icons.person_outline, l.teachersLabel, lesson.teachers),
-          if (lesson.rooms.isNotEmpty) names(Icons.meeting_room_outlined, l.roomsLabel, lesson.rooms),
-          if (lesson.classes.isNotEmpty) names(Icons.groups_outlined, l.classesLabel, lesson.classes),
-          for (final t in {lesson.lessonText, lesson.substitutionText, lesson.info})
+          if (lesson.teachers.isNotEmpty)
+            names(Icons.person_outline, l.teachersLabel, lesson.teachers),
+          if (lesson.rooms.isNotEmpty)
+            names(Icons.meeting_room_outlined, l.roomsLabel, lesson.rooms),
+          if (lesson.classes.isNotEmpty)
+            names(Icons.groups_outlined, l.classesLabel, lesson.classes),
+          for (final t in {
+            lesson.lessonText,
+            lesson.substitutionText,
+            lesson.info,
+          })
             if (t.isNotEmpty) text(Icons.notes, t),
           Consumer(
-            builder: (context, ref, _) => Column(children: [
-              for (final h in ref.watch(lessonHomeworkProvider(lesson)))
-                ListTile(
-                  leading: const Icon(Icons.menu_book_outlined),
-                  title: Text(h.text),
-                  subtitle: Text(l.navHomework),
-                ),
-            ]),
+            builder: (context, ref, _) => Column(
+              children: [
+                for (final h in ref.watch(lessonHomeworkProvider(lesson)))
+                  ListTile(
+                    leading: const Icon(Icons.menu_book_outlined),
+                    title: Text(h.text),
+                    subtitle: Text(l.navHomework),
+                  ),
+              ],
+            ),
           ),
         ],
       ),
     ),
   );
+}
+
+/// A cancelled lesson next to its replacement: a thin bar in the cancelled colour with the period number.
+class CancelledBar extends StatelessWidget {
+  const CancelledBar({super.key, required this.lesson, required this.number});
+
+  final Lesson lesson;
+  final int number;
+
+  @override
+  Widget build(BuildContext context) {
+    final fill = colors.value[Slot.cancelled] ?? cancelledRed;
+    final locale = Localizations.localeOf(context).toString();
+    return Semantics(
+      button: true,
+      label: semanticsLabel(AppLocalizations.of(context), lesson, locale),
+      excludeSemantics: true,
+      child: Material(
+        color: fill,
+        borderRadius: BorderRadius.circular(4),
+        clipBehavior: .antiAlias,
+        child: InkWell(
+          onTap: () => showLessonDetails(context, lesson),
+          child: Center(
+            child: Text(
+              number > 0 ? '$number' : '',
+              style: Theme.of(context).textTheme.labelMedium
+                  ?.copyWith(color: readableOn(fill), fontWeight: .bold),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
 }

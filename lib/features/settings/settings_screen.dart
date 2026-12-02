@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:material_ui/material_ui.dart';
 
 import '../../core/adaptive_sheet.dart';
@@ -17,15 +19,17 @@ class SettingsScreen extends StatelessWidget {
     // What each slot looks like without a choice, so the dot shows the real colour.
     final defaults = {
       Slot.accent: defaultAccent,
+      Slot.lessonBackground: scheme.surfaceContainerHigh,
       Slot.exam: examYellow,
       Slot.substitution: scheme.tertiary,
       Slot.roomChange: scheme.secondary,
-      Slot.cancelled: scheme.surfaceContainerHighest,
+      Slot.cancelled: cancelledRed,
       Slot.irregular: scheme.tertiary,
       Slot.holiday: scheme.tertiaryContainer,
     };
     final names = {
       Slot.accent: l.colorAccent,
+      Slot.lessonBackground: l.colorLessonBackground,
       Slot.exam: l.colorExam,
       Slot.substitution: l.colorSubstitution,
       Slot.roomChange: l.colorRoomChange,
@@ -56,7 +60,7 @@ class SettingsScreen extends StatelessWidget {
     return Scaffold(
       appBar: AppBar(title: Text(l.settings)),
       body: ListView(
-        padding: const EdgeInsets.only(bottom: 24),
+        padding: EdgeInsets.only(bottom: 24 + MediaQuery.paddingOf(context).bottom),
         children: [
           ListTile(
             leading: Image.asset('assets/icon.png', width: 48, height: 48, excludeFromSemantics: true),
@@ -69,6 +73,7 @@ class SettingsScreen extends StatelessWidget {
               for (final (option, label) in [
                 (Look.sameColor, l.lookSameColor),
                 (Look.modernCards, l.lookModern),
+                (Look.hideNowNext, l.lookHideNowNext),
               ])
                 SwitchListTile(value: on.contains(option), onChanged: (_) => toggleLook(option), title: Text(label)),
             ]),
@@ -76,7 +81,7 @@ class SettingsScreen extends StatelessWidget {
           header(l.settingsColors),
           colorTile(Slot.accent),
           header(l.settingsLessonColors),
-          for (final s in [Slot.exam, Slot.substitution, Slot.roomChange, Slot.cancelled, Slot.irregular]) colorTile(s),
+          for (final s in [Slot.lessonBackground, Slot.exam, Slot.substitution, Slot.roomChange, Slot.cancelled, Slot.irregular]) colorTile(s),
           header(l.colorHoliday),
           colorTile(Slot.holiday),
         ],
@@ -85,7 +90,7 @@ class SettingsScreen extends StatelessWidget {
   }
 }
 
-/// Swatches for a quick pick, three sliders for any other colour, and a live sample.
+/// A colour wheel (hue around, saturation outwards), a brightness slider and a live sample.
 Future<void> _pickColor(BuildContext context, Slot slot, String title, Color start) {
   final l = AppLocalizations.of(context);
   var hsv = HSVColor.fromColor(start);
@@ -94,10 +99,6 @@ Future<void> _pickColor(BuildContext context, Slot slot, String title, Color sta
     (context) => StatefulBuilder(
       builder: (context, setState) {
         final color = hsv.toColor();
-        Widget slider(String label, double value, double max, ValueChanged<double> onChanged) => Row(children: [
-              SizedBox(width: 96, child: Text(label)),
-              Expanded(child: Slider(value: value, max: max, semanticFormatterCallback: (_) => label, onChanged: onChanged)),
-            ]);
         return SafeArea(
           child: SingleChildScrollView(
             padding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
@@ -110,26 +111,23 @@ Future<void> _pickColor(BuildContext context, Slot slot, String title, Color sta
                 decoration: BoxDecoration(color: color, borderRadius: BorderRadius.circular(12)),
                 child: Text(l.colorSample, style: TextStyle(color: readableOn(color), fontWeight: .w600)),
               ),
-              const SizedBox(height: 12),
-              Wrap(spacing: 8, runSpacing: 8, children: [
-                for (final c in Colors.primaries)
-                  Semantics(
-                    button: true,
-                    label: '#${c.toARGB32().toRadixString(16).substring(2)}',
-                    child: InkResponse(
-                      radius: 24,
-                      onTap: () => setState(() => hsv = HSVColor.fromColor(c)),
-                      child: Container(
-                        width: 36,
-                        height: 36,
-                        decoration: BoxDecoration(color: c, shape: BoxShape.circle),
-                      ),
-                    ),
+              const SizedBox(height: 16),
+              Center(
+                child: ConstrainedBox(
+                  constraints: const BoxConstraints(maxWidth: 260),
+                  child: _ColorWheel(hsv: hsv, onChanged: (v) => setState(() => hsv = v)),
+                ),
+              ),
+              Row(children: [
+                SizedBox(width: 96, child: Text(l.colorBrightness)),
+                Expanded(
+                  child: Slider(
+                    value: hsv.value,
+                    semanticFormatterCallback: (_) => l.colorBrightness,
+                    onChanged: (v) => setState(() => hsv = hsv.withValue(v)),
                   ),
+                ),
               ]),
-              slider(l.colorHue, hsv.hue, 360, (v) => setState(() => hsv = hsv.withHue(v))),
-              slider(l.colorSaturation, hsv.saturation, 1, (v) => setState(() => hsv = hsv.withSaturation(v))),
-              slider(l.colorBrightness, hsv.value, 1, (v) => setState(() => hsv = hsv.withValue(v))),
               const SizedBox(height: 8),
               Row(children: [
                 TextButton(
@@ -154,4 +152,72 @@ Future<void> _pickColor(BuildContext context, Slot slot, String title, Color sta
       },
     ),
   );
+}
+
+class _ColorWheel extends StatelessWidget {
+  const _ColorWheel({required this.hsv, required this.onChanged});
+
+  final HSVColor hsv;
+  final ValueChanged<HSVColor> onChanged;
+
+  @override
+  Widget build(BuildContext context) => AspectRatio(
+        aspectRatio: 1,
+        child: LayoutBuilder(builder: (context, box) {
+          final r = box.maxWidth / 2;
+          void pick(Offset p) {
+            final d = p - Offset(r, r);
+            final hue = (math.atan2(d.dy, d.dx) * 180 / math.pi + 360) % 360;
+            onChanged(HSVColor.fromAHSV(1, hue, (d.distance / r).clamp(0.0, 1.0), hsv.value));
+          }
+
+          return GestureDetector(
+            onTapDown: (e) => pick(e.localPosition),
+            onPanUpdate: (e) => pick(e.localPosition),
+            child: CustomPaint(painter: _WheelPainter(hsv)),
+          );
+        }),
+      );
+}
+
+class _WheelPainter extends CustomPainter {
+  _WheelPainter(this.hsv);
+
+  final HSVColor hsv;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final c = size.center(Offset.zero);
+    final r = size.width / 2;
+    final rect = Rect.fromCircle(center: c, radius: r);
+    canvas.drawCircle(
+      c,
+      r,
+      Paint()
+        ..shader = SweepGradient(
+          colors: [for (var h = 0; h <= 360; h += 60) HSVColor.fromAHSV(1, h.toDouble(), 1, 1).toColor()],
+        ).createShader(rect),
+    );
+    canvas.drawCircle(
+      c,
+      r,
+      Paint()..shader = const RadialGradient(colors: [Colors.white, Color(0x00FFFFFF)]).createShader(rect),
+    );
+    // Brightness darkens the whole wheel.
+    canvas.drawCircle(c, r, Paint()..color = Colors.black.withValues(alpha: 1 - hsv.value));
+    final angle = hsv.hue * math.pi / 180;
+    final thumb = c + Offset(math.cos(angle), math.sin(angle)) * (hsv.saturation * r);
+    canvas.drawCircle(thumb, 11, Paint()..color = Colors.black);
+    canvas.drawCircle(
+      thumb,
+      10,
+      Paint()
+        ..color = Colors.white
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = 3,
+    );
+  }
+
+  @override
+  bool shouldRepaint(_WheelPainter old) => old.hsv != hsv;
 }
