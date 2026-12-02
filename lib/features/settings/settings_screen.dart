@@ -74,6 +74,7 @@ class SettingsScreen extends StatelessWidget {
                 (Look.sameColor, l.lookSameColor),
                 (Look.modernCards, l.lookModern),
                 (Look.hideNowNext, l.lookHideNowNext),
+                (Look.mergeOverBreaks, l.lookMergeBreaks),
               ])
                 SwitchListTile(value: on.contains(option), onChanged: (_) => toggleLook(option), title: Text(label)),
             ]),

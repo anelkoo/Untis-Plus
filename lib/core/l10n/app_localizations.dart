@@ -518,6 +518,12 @@ abstract class AppLocalizations {
   /// **'Modernes Design für Stunden (Streifen statt Farbfläche)'**
   String get lookModern;
 
+  /// No description provided for @lookMergeBreaks.
+  ///
+  /// In de, this message translates to:
+  /// **'Gleiche Stunden mit Pause bis 15 Minuten verbinden'**
+  String get lookMergeBreaks;
+
   /// No description provided for @lookHideNowNext.
   ///
   /// In de, this message translates to:

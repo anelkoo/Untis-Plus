@@ -9,7 +9,7 @@ import 'package:path_provider/path_provider.dart';
 import 'data_dir.dart';
 
 /// Look toggles from the settings screen.
-enum Look { sameColor, modernCards, hideNowNext }
+enum Look { sameColor, modernCards, hideNowNext, mergeOverBreaks }
 
 /// Things whose colour the user can change. A slot without an entry keeps its default.
 enum Slot { accent, lessonBackground, exam, substitution, roomChange, cancelled, irregular, holiday }

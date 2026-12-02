@@ -73,6 +73,7 @@
   "moreOptions": "More options",
   "lookSameColor": "Simple design (one colour for all lessons)",
   "lookModern": "Modern lesson design (stripe instead of filled cards)",
+  "lookMergeBreaks": "Join identical lessons with a break of up to 15 minutes",
   "lookHideNowNext": "Hide Now and Next in the day view",
   "widgetNoLessons": "No lessons in the next days",
   "exportCalendar": "Export to calendar",

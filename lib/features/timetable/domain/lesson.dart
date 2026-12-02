@@ -269,16 +269,19 @@ List<Lesson> mergeClassLessons(Iterable<Lesson> lessons) {
 
 String joinNamesOf(List<Named> names) => names.map((n) => n.name).join(',');
 
-/// Cancelled lessons stay single so each keeps its own period bar. Joins back-to-back lessons that are the same in everything but their time (a double
-/// period) into one long lesson. A test, a room change or any other difference keeps them apart.
-List<Lesson> mergeDoubles(List<Lesson> lessons) {
+/// Joins lessons that follow each other directly and are the same in everything but their time
+/// (a double period) into one long lesson; with [overBreaks] a break of up to 15 minutes in
+/// between is fine too. A test, a room change or any other difference keeps them apart. Cancelled
+/// lessons stay single, each is counted on its own.
+List<Lesson> mergeDoubles(List<Lesson> lessons, {bool overBreaks = false}) {
+  final maxGap = overBreaks ? const Duration(minutes: 15) : Duration.zero;
   final out = <Lesson>[];
   for (final l in [...lessons]..sort((a, b) => a.start.compareTo(b.start))) {
     final i = out.lastIndexWhere((m) {
       final gap = l.start.difference(m.end);
       return l.status != .cancelled &&
           !gap.isNegative &&
-          gap < const Duration(minutes: 15) &&
+          gap <= maxGap &&
           m.copyWith(id: l.id, start: l.start, end: l.end) == l;
     });
     if (i < 0) {

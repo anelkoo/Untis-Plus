@@ -23,7 +23,7 @@ class DayList extends StatelessWidget {
 
   final DateTime day;
 
-  /// Start times of the school's periods, for the numbers on cancelled bars; taken from [lessons] when empty.
+  /// Start times of the school's periods, for the hours on cancelled bars; taken from [lessons] when empty.
   final List<int> periods;
 
   /// In a teacher's timetable, rows name the class instead of the teacher.
@@ -144,21 +144,6 @@ class DayList extends StatelessWidget {
               child: Row(
                 crossAxisAlignment: .stretch,
                 children: [
-                  // The cancelled hours of the replaced lesson: one numbered bar each.
-                  SizedBox(
-                    width: 32,
-                    child: Column(
-                      children: [
-                        for (final b in bars.where((b) => group.any((x) => _overlaps(b, x))))
-                          Expanded(
-                            child: Padding(
-                              padding: const EdgeInsets.only(right: 4, bottom: 4),
-                              child: CancelledBar(lesson: b, number: periodOf(grid, b)),
-                            ),
-                          ),
-                      ],
-                    ),
-                  ),
                   for (final lesson in group)
                     Expanded(
                       child: _LessonRow(
@@ -169,6 +154,21 @@ class DayList extends StatelessWidget {
                         compact: group.length > 1,
                       ),
                     ),
+                  // The cancelled hours of the replaced lesson: how many hours are gone.
+                  SizedBox(
+                    width: 32,
+                    child: Column(
+                      children: [
+                        for (final b in cancelledRuns([for (final b in bars) if (group.any((x) => _overlaps(b, x))) b], grid))
+                          Expanded(
+                            child: Padding(
+                              padding: const EdgeInsets.only(left: 4, bottom: 4),
+                              child: CancelledBar(lesson: b.first, hours: b.hours),
+                            ),
+                          ),
+                      ],
+                    ),
+                  ),
                 ],
               ),
             ),

@@ -26,7 +26,7 @@ class WeekGrid extends StatelessWidget {
 
   final DateTime monday;
 
-  /// Start times of the school's periods, for the numbers on cancelled bars; taken from [lessons] when empty.
+  /// Start times of the school's periods, for the hours on cancelled bars; taken from [lessons] when empty.
   final List<int> periods;
 
   /// In a teacher's timetable, cards name the class instead of the teacher.
@@ -154,7 +154,7 @@ class WeekGrid extends StatelessWidget {
                                   dayLessons.where((l) => !bars.contains(l)).toList(),
                                 );
                                 final grid = periods.isEmpty ? periodStarts(lessons) : periods;
-                                // The replacement gets the column; the cancelled hours are thin bars at its left.
+                                // The replacement gets the column; the cancelled hours are a thin bar at its right.
                                 const barWidth = 18.0;
                                 bool beside(Lesson l) =>
                                     bars.any((b) => b.start.isBefore(l.end) && l.start.isBefore(b.end));
@@ -206,13 +206,13 @@ class WeekGrid extends StatelessWidget {
                                           ),
                                         ),
                                       ),
-                                    for (final b in bars)
+                                    for (final b in cancelledRuns(bars, grid))
                                       Positioned(
-                                        top: y(b.start),
-                                        height: math.max(y(b.end) - y(b.start) - 2, 18),
-                                        left: 1,
+                                        top: y(b.first.start),
+                                        height: math.max(y(b.end) - y(b.first.start) - 2, 18),
+                                        right: 1,
                                         width: barWidth - 2,
-                                        child: CancelledBar(lesson: b, number: periodOf(grid, b)),
+                                        child: CancelledBar(lesson: b.first, hours: b.hours),
                                       ),
                                     for (final p in placed)
                                       Positioned(
@@ -224,7 +224,6 @@ class WeekGrid extends StatelessWidget {
                                           18,
                                         ),
                                         left:
-                                            (beside(p.lesson) ? barWidth : 0) +
                                             (column.maxWidth - (beside(p.lesson) ? barWidth : 0)) /
                                                 p.columns *
                                                 p.column +

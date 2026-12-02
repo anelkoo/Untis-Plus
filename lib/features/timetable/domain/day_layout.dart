@@ -70,12 +70,31 @@ List<Lesson> cancelledBars(List<Lesson> day) => [
       l,
 ];
 
-/// Sorted start times (minutes of the day) of [lessons]; a lesson's place in it is its period
-/// number. shortcut: no timegrid call, so a week without first-period lessons counts from its first one.
+/// Sorted start times (minutes of the day) of [lessons], one per period. shortcut: no timegrid call, so a week without first-period lessons counts from its first one.
 List<int> periodStarts(List<Lesson> lessons) =>
     ({for (final l in lessons) l.start.hour * 60 + l.start.minute}.toList()
       ..sort());
 
-/// The period number of [lesson] in [periods], 0 when unknown.
-int periodOf(List<int> periods, Lesson lesson) =>
-    periods.indexOf(lesson.start.hour * 60 + lesson.start.minute) + 1;
+/// Back-to-back cancelled lessons as one run: how many hours are gone and when.
+typedef CancelledRun = ({Lesson first, DateTime end, int hours});
+
+/// Joins [bars] (see [cancelledBars]) into runs; [periods] says how many hours a run covers.
+List<CancelledRun> cancelledRuns(List<Lesson> bars, List<int> periods) {
+  final runs = <({Lesson first, DateTime end})>[];
+  for (final b in [...bars]..sort((a, b) => a.start.compareTo(b.start))) {
+    if (runs.isNotEmpty && b.start.difference(runs.last.end) < const Duration(minutes: 15)) {
+      if (b.end.isAfter(runs.last.end)) runs[runs.length - 1] = (first: runs.last.first, end: b.end);
+    } else {
+      runs.add((first: b, end: b.end));
+    }
+  }
+  int minute(DateTime t) => t.hour * 60 + t.minute;
+  return [
+    for (final r in runs)
+      (
+        first: r.first,
+        end: r.end,
+        hours: periods.where((m) => m >= minute(r.first.start) && m < minute(r.end)).length.clamp(1, 99),
+      ),
+  ];
+}

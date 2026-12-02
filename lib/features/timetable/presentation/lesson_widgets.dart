@@ -228,12 +228,13 @@ void showLessonDetails(BuildContext context, Lesson lesson) {
   );
 }
 
-/// A cancelled lesson next to its replacement: a thin bar in the cancelled colour with the period number.
+/// Cancelled hours next to their replacement: a thin bar in the cancelled colour with how many hours are gone.
 class CancelledBar extends StatelessWidget {
-  const CancelledBar({super.key, required this.lesson, required this.number});
+  const CancelledBar({super.key, required this.lesson, required this.hours});
 
+  /// The first cancelled lesson, shown when the bar is tapped.
   final Lesson lesson;
-  final int number;
+  final int hours;
 
   @override
   Widget build(BuildContext context) {
@@ -251,7 +252,7 @@ class CancelledBar extends StatelessWidget {
           onTap: () => showLessonDetails(context, lesson),
           child: Center(
             child: Text(
-              number > 0 ? '$number' : '',
+              '$hours',
               style: Theme.of(context).textTheme.labelMedium
                   ?.copyWith(color: readableOn(fill), fontWeight: .bold),
             ),

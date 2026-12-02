@@ -1,5 +1,15 @@
 # Changelog
 
+## 0.3.6 (2026-12-02)
+
+### Added
+- Setting to join identical lessons across a break of up to 15 minutes (off by default).
+- The app logo and name at the top of the menu.
+
+### Changed
+- Identical lessons now only join when they follow each other without a break, unless the new setting is on.
+- When a lesson is replaced, the new one takes most of the column and the cancelled hours are one thin bar on the right with the number of hours that are gone, in the cancelled colour, like in WebUntis (week and day view).
+
 ## 0.3.5 (2026-12-02)
 
 ### Added
@@ -12,7 +22,7 @@
 - The colour picker is a colour wheel with a brightness slider.
 - Cancelled lessons are muted red by default.
 - Lessons in the modern design sit on a lighter gray.
-- When a lesson is replaced, the new one takes most of the column and each cancelled hour is a thin bar with its period number in the cancelled colour, like in WebUntis (week and day view).
+- A replaced lesson shows next to the lesson it replaces in the day view, like in the week view.
 
 ### Fixed
 - The settings list no longer hides behind the Android navigation bar.

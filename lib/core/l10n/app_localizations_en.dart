@@ -264,6 +264,10 @@ class AppLocalizationsEn extends AppLocalizations {
       'Modern lesson design (stripe instead of filled cards)';
 
   @override
+  String get lookMergeBreaks =>
+      'Join identical lessons with a break of up to 15 minutes';
+
+  @override
   String get lookHideNowNext => 'Hide Now and Next in the day view';
 
   @override

@@ -249,6 +249,7 @@ void main() {
     await tester.pumpAndSettle();
     await tester.tap(find.text('Einstellungen'));
     await _settle(tester);
+    await tester.scrollUntilVisible(find.text('Raumänderung'), 200); // below the longer list of switches
     await tester.tap(find.text('Raumänderung'));
     await tester.pumpAndSettle();
     await tester.tap(find.text('Fertig'));

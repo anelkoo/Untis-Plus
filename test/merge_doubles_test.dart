@@ -14,16 +14,23 @@ Lesson _l(int id, int from, int to, {LessonStatus status = .regular, String room
     );
 
 void main() {
-  test('identical back-to-back lessons become one long lesson', () {
-    final merged = mergeDoubles([_l(1, 800, 850), _l(2, 855, 945), _l(3, 950, 1040)]);
+  test('identical lessons without a break become one long lesson', () {
+    final merged = mergeDoubles([_l(1, 800, 850), _l(2, 850, 940), _l(3, 940, 1030)]);
+    expect((merged.length, merged.single.end.hour, merged.single.end.minute), (1, 10, 30));
+    expect(mergeDoubles([_l(1, 800, 850), _l(2, 855, 945)]).length, 2); // a break keeps them apart by default
+  });
+
+  test('with the setting on, a break of up to 15 minutes is bridged', () {
+    final merged = mergeDoubles([_l(1, 800, 850), _l(2, 855, 945), _l(3, 950, 1040)], overBreaks: true);
     expect(merged.length, 1);
     expect((merged.single.id, merged.single.start.hour, merged.single.end.hour, merged.single.end.minute), (1, 8, 10, 40));
   });
 
   test('a test, a room change or a long break keeps lessons apart', () {
-    expect(mergeDoubles([_l(1, 800, 850), _l(2, 855, 945, status: .exam)]).length, 2);
-    expect(mergeDoubles([_l(1, 800, 850), _l(2, 855, 945, room: 'B2')]).length, 2);
-    expect(mergeDoubles([_l(1, 800, 850), _l(2, 920, 1010)]).length, 2);
+    expect(mergeDoubles([_l(1, 800, 850), _l(2, 855, 945, status: .exam)], overBreaks: true).length, 2);
+    expect(mergeDoubles([_l(1, 800, 850), _l(2, 855, 945, room: 'B2')], overBreaks: true).length, 2);
+    expect(mergeDoubles([_l(1, 800, 850), _l(2, 905, 955)], overBreaks: true).length, 1); // exactly 15 minutes
+    expect(mergeDoubles([_l(1, 800, 850), _l(2, 920, 1010)], overBreaks: true).length, 2);
   });
 
   test('zoom snaps to 5 % steps and stays between 100 % and 300 %', () {
@@ -39,7 +46,8 @@ void main() {
     final day = [_l(1, 800, 850, status: .cancelled), _l(2, 850, 940, status: .cancelled), _l(3, 800, 940, status: .substitution)];
     expect(cancelledBars(day).map((l) => l.id), [1, 2]);
     expect(cancelledBars([day.first]), isEmpty); // nothing replaces it: stays a normal card
-    expect(periodOf(periodStarts(day), day[1]), 2);
+    final run = cancelledRuns(cancelledBars(day), periodStarts(day)).single;
+    expect((run.first.id, run.hours), (1, 2)); // two hours gone, one bar
     expect(mergeDoubles([day[0], day[1]]).length, 2); // cancelled hours are not merged
   });
 }

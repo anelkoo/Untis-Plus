@@ -85,6 +85,7 @@
   "moreOptions": "Weitere Optionen",
   "lookSameColor": "Einfaches Design (alle Stunden in einer Farbe)",
   "lookModern": "Modernes Design für Stunden (Streifen statt Farbfläche)",
+  "lookMergeBreaks": "Gleiche Stunden mit Pause bis 15 Minuten verbinden",
   "lookHideNowNext": "„Jetzt“ und „Danach“ im Tag ausblenden",
   "widgetNoLessons": "Keine Stunden in den nächsten Tagen",
   "exportCalendar": "In Kalender exportieren",

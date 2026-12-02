@@ -415,7 +415,7 @@ class _WeekPage extends ConsumerWidget {
     final l = AppLocalizations.of(context);
     final locale = Localizations.localeOf(context).toString();
     final theme = Theme.of(context);
-    final lessons = mergeDoubles(switch (teacher) {
+    final lessons = mergeDoubles(overBreaks: look.value.contains(Look.mergeOverBreaks), switch (teacher) {
       null => value.lessons,
       (:final who, :final kind) =>
         value.lessons

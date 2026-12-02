@@ -36,6 +36,14 @@ class MoreDrawer extends ConsumerWidget {
     return Drawer(
       child: SafeArea(
         child: ListView(children: [
+          Padding(
+            padding: const EdgeInsets.only(top: 16),
+            child: ListTile(
+              leading: Image.asset('assets/icon.png', width: 48, height: 48, excludeFromSemantics: true),
+              title: Text(l.appTitle, style: Theme.of(context).textTheme.titleLarge),
+            ),
+          ),
+          const Divider(height: 16, thickness: 0.5),
           ListTile(
             leading: const Icon(Icons.event_busy_outlined),
             title: Text(l.absencesTitle),

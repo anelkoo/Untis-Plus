@@ -265,6 +265,10 @@ class AppLocalizationsDe extends AppLocalizations {
       'Modernes Design für Stunden (Streifen statt Farbfläche)';
 
   @override
+  String get lookMergeBreaks =>
+      'Gleiche Stunden mit Pause bis 15 Minuten verbinden';
+
+  @override
   String get lookHideNowNext => '„Jetzt“ und „Danach“ im Tag ausblenden';
 
   @override
