@@ -524,6 +524,72 @@ abstract class AppLocalizations {
   /// **'Gleiche Stunden mit Pause bis 15 Minuten verbinden'**
   String get lookMergeBreaks;
 
+  /// No description provided for @settingsNotifications.
+  ///
+  /// In de, this message translates to:
+  /// **'Benachrichtigungen'**
+  String get settingsNotifications;
+
+  /// No description provided for @lookNextDay.
+  ///
+  /// In de, this message translates to:
+  /// **'Abends Nachricht zum nächsten Tag'**
+  String get lookNextDay;
+
+  /// No description provided for @lookNextDayHint.
+  ///
+  /// In de, this message translates to:
+  /// **'Ab 17 Uhr: regulärer Unterricht, Test, Entfall, Supplierung oder Raumänderung'**
+  String get lookNextDayHint;
+
+  /// No description provided for @nextDayTitle.
+  ///
+  /// In de, this message translates to:
+  /// **'Morgen, {day}'**
+  String nextDayTitle(String day);
+
+  /// No description provided for @nextDayChannel.
+  ///
+  /// In de, this message translates to:
+  /// **'Nächster Tag'**
+  String get nextDayChannel;
+
+  /// No description provided for @nextDayRegular.
+  ///
+  /// In de, this message translates to:
+  /// **'Regulärer Unterricht, keine Änderungen'**
+  String get nextDayRegular;
+
+  /// No description provided for @nextDayExam.
+  ///
+  /// In de, this message translates to:
+  /// **'Test: {subjects}'**
+  String nextDayExam(String subjects);
+
+  /// No description provided for @nextDayCancelled.
+  ///
+  /// In de, this message translates to:
+  /// **'Entfall: {subjects}'**
+  String nextDayCancelled(String subjects);
+
+  /// No description provided for @nextDaySubstitution.
+  ///
+  /// In de, this message translates to:
+  /// **'Supplierung: {subjects}'**
+  String nextDaySubstitution(String subjects);
+
+  /// No description provided for @nextDayRoom.
+  ///
+  /// In de, this message translates to:
+  /// **'Raumänderung: {subjects}'**
+  String nextDayRoom(String subjects);
+
+  /// No description provided for @lookGlass.
+  ///
+  /// In de, this message translates to:
+  /// **'Glas-Design (Schwarz/Weiß, durchsichtige Flächen)'**
+  String get lookGlass;
+
   /// No description provided for @lookHideNowNext.
   ///
   /// In de, this message translates to:

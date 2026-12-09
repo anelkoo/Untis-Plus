@@ -9,7 +9,8 @@ import 'package:path_provider/path_provider.dart';
 import 'data_dir.dart';
 
 /// Look toggles from the settings screen.
-enum Look { sameColor, modernCards, hideNowNext, mergeOverBreaks }
+/// [nextDaySummary] is not a look but saved with them: an evening notification about tomorrow.
+enum Look { sameColor, modernCards, hideNowNext, mergeOverBreaks, glass, nextDaySummary }
 
 /// Things whose colour the user can change. A slot without an entry keeps its default.
 enum Slot { accent, lessonBackground, exam, substitution, roomChange, cancelled, irregular, holiday }
@@ -63,6 +64,17 @@ Future<void> loadSettings() async {
     // See above.
   }
 }
+
+/// The day ("2026-12-10") the last next-day summary was about, so each day is told once.
+Future<String?> summarySentFor() async {
+  try {
+    return jsonDecode(await (await _file('summary')).readAsString()) as String;
+  } on Object {
+    return null;
+  }
+}
+
+Future<void> saveSummarySentFor(String day) => _save('summary', day);
 
 Future<void> saveWeekMode(bool week) {
   savedWeekMode = week;

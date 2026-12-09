@@ -75,9 +75,20 @@ class SettingsScreen extends StatelessWidget {
                 (Look.modernCards, l.lookModern),
                 (Look.hideNowNext, l.lookHideNowNext),
                 (Look.mergeOverBreaks, l.lookMergeBreaks),
+                (Look.glass, l.lookGlass),
               ])
                 SwitchListTile(value: on.contains(option), onChanged: (_) => toggleLook(option), title: Text(label)),
             ]),
+          ),
+          header(l.settingsNotifications),
+          ValueListenableBuilder(
+            valueListenable: look,
+            builder: (context, on, _) => SwitchListTile(
+              value: on.contains(Look.nextDaySummary),
+              onChanged: (_) => toggleLook(Look.nextDaySummary),
+              title: Text(l.lookNextDay),
+              subtitle: Text(l.lookNextDayHint),
+            ),
           ),
           header(l.settingsColors),
           colorTile(Slot.accent),

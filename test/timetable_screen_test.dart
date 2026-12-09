@@ -4,6 +4,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:untis_plus/core/settings.dart';
+import 'package:untis_plus/core/theme/app_theme.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:untis_plus/app.dart';
 import 'package:untis_plus/core/db/app_database.dart';
@@ -269,6 +270,34 @@ void main() {
     await tester.tap(find.text('Modernes Design für Stunden (Streifen statt Farbfläche)'));
     await tester.pumpAndSettle();
     expect(look.value, {Look.modernCards});
+    look.value = {};
+  });
+
+  testWidgets('settings: the glass switch turns the app black and white, always dark', (tester) async {
+    await _open(tester, width: 400);
+    await tester.tap(find.byIcon(Icons.menu));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Einstellungen'));
+    await _settle(tester);
+    await tester.tap(find.text('Glas-Design (Schwarz/Weiß, durchsichtige Flächen)'));
+    await tester.pumpAndSettle();
+    expect(look.value, {Look.glass});
+    final context = tester.element(find.text('Einstellungen').last);
+    expect(Theme.of(context).brightness, Brightness.dark);
+    expect(Theme.of(context).canvasColor, Colors.black);
+    expect(find.byType(GlassBackground), findsOneWidget);
+    look.value = {};
+  });
+
+  testWidgets('settings: the next-day message has its own switch', (tester) async {
+    await _open(tester, width: 400);
+    await tester.tap(find.byIcon(Icons.menu));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Einstellungen'));
+    await _settle(tester);
+    await tester.tap(find.text('Abends Nachricht zum nächsten Tag'));
+    await tester.pumpAndSettle();
+    expect(look.value, {Look.nextDaySummary});
     look.value = {};
   });
 

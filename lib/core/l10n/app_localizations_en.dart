@@ -268,6 +268,51 @@ class AppLocalizationsEn extends AppLocalizations {
       'Join identical lessons with a break of up to 15 minutes';
 
   @override
+  String get settingsNotifications => 'Notifications';
+
+  @override
+  String get lookNextDay => 'Evening message about the next day';
+
+  @override
+  String get lookNextDayHint =>
+      'From 5 pm: regular lessons, test, cancelled, substitution or room change';
+
+  @override
+  String nextDayTitle(String day) {
+    return 'Tomorrow, $day';
+  }
+
+  @override
+  String get nextDayChannel => 'Next day';
+
+  @override
+  String get nextDayRegular => 'Regular lessons, no changes';
+
+  @override
+  String nextDayExam(String subjects) {
+    return 'Test: $subjects';
+  }
+
+  @override
+  String nextDayCancelled(String subjects) {
+    return 'Cancelled: $subjects';
+  }
+
+  @override
+  String nextDaySubstitution(String subjects) {
+    return 'Substitution: $subjects';
+  }
+
+  @override
+  String nextDayRoom(String subjects) {
+    return 'Room change: $subjects';
+  }
+
+  @override
+  String get lookGlass =>
+      'Glass design (black and white, see-through surfaces)';
+
+  @override
   String get lookHideNowNext => 'Hide Now and Next in the day view';
 
   @override

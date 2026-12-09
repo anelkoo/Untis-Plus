@@ -46,7 +46,8 @@ lessonColors(BuildContext context, Lesson lesson) {
   final subject = look.value.contains(Look.sameColor)
       ? scheme
       : _subjectScheme(_subjectKey(lesson), scheme.brightness);
-  final modern = look.value.contains(Look.modernCards);
+  final glass = look.value.contains(Look.glass);
+  final modern = glass || look.value.contains(Look.modernCards);
   final custom = colors.value[Slot.lessonBackground];
   return (
     // Modern cards sit on a gray a step lighter than the page, so they stand out from it.
@@ -62,7 +63,8 @@ lessonColors(BuildContext context, Lesson lesson) {
     border: switch (lesson.status) {
       .substitution || .irregular => scheme.tertiary,
       .roomChange => scheme.secondary,
-      _ => null,
+      // Glass cards keep a thin light edge, so they read as panes on the black page.
+      _ => glass ? scheme.outlineVariant : null,
     },
     solid: false,
   );

@@ -1,9 +1,12 @@
+import 'dart:ui' show ImageFilter;
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../core/errors/failure_text.dart';
 import '../../core/l10n/app_localizations.dart';
 import '../absences/absences_screen.dart';
+import '../../core/settings.dart';
 import '../auth/presentation/auth_providers.dart';
 import '../settings/settings_screen.dart';
 import '../timetable/presentation/timetable_providers.dart';
@@ -33,8 +36,13 @@ class MoreDrawer extends ConsumerWidget {
       navigator.push(MaterialPageRoute<void>(builder: (_) => screen));
     }
 
+    // Glass design: the drawer is a frosted pane over the timetable.
+    Widget frosted(Widget child) => look.value.contains(Look.glass)
+        ? BackdropFilter(filter: ImageFilter.blur(sigmaX: 24, sigmaY: 24), child: child)
+        : child;
     return Drawer(
-      child: SafeArea(
+      clipBehavior: .antiAlias,
+      child: frosted(SafeArea(
         child: ListView(children: [
           Padding(
             padding: const EdgeInsets.only(top: 16),
@@ -75,7 +83,7 @@ class MoreDrawer extends ConsumerWidget {
             onTap: () => ref.read(authProvider.notifier).logout(),
           ),
         ]),
-      ),
+      )),
     );
   }
 }

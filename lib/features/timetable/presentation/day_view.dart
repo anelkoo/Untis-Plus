@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../core/l10n/app_localizations.dart';
 import '../../../core/settings.dart';
+import '../../../core/theme/app_theme.dart';
 import '../../homework/lesson_homework.dart';
 import '../domain/day_layout.dart';
 import '../domain/lesson.dart';
@@ -272,6 +273,7 @@ class _LessonRow extends ConsumerWidget {
     final filled =
         colors.solid ||
         !look.value.contains(Look.modernCards) ||
+        look.value.contains(Look.glass) ||
         customLessonBackground;
     var theme = Theme.of(context);
     // On a filled background every text and icon takes the card's text colour.
@@ -303,7 +305,7 @@ class _LessonRow extends ConsumerWidget {
       button: true,
       label: semanticsLabel(l, lesson, locale),
       excludeSemantics: true,
-      child: Material(
+      child: glassBlur(radius: BorderRadius.circular(8), Material(
         color: filled ? colors.background : Colors.transparent,
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(8),
@@ -443,9 +445,10 @@ class _LessonRow extends ConsumerWidget {
             ),
           ),
         ),
-      ),
+      )),
     );
-    // Lessons that are over fade back.
-    return now.isBefore(lesson.end) ? row : Opacity(opacity: 0.5, child: row);
+    // Lessons that are over fade back. Not in the glass design: on black, faded light cards turn
+    // dark grey under their black text.
+    return now.isBefore(lesson.end) || look.value.contains(Look.glass) ? row : Opacity(opacity: 0.5, child: row);
   }
 }

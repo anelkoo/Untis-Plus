@@ -14,10 +14,15 @@ class UntisPlusApp extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final auth = ref.watch(authProvider);
-    return ListenableBuilder(listenable: colors, builder: (context, _) => MaterialApp(
+    return ListenableBuilder(listenable: Listenable.merge([colors, look]), builder: (context, _) {
+      final glass = look.value.contains(Look.glass);
+      return MaterialApp(
       onGenerateTitle: (context) => AppLocalizations.of(context).appTitle,
-      theme: appTheme(.light, colors.value[Slot.accent] ?? defaultAccent),
-      darkTheme: appTheme(.dark, colors.value[Slot.accent] ?? defaultAccent),
+      theme: glass ? glassTheme(.light) : appTheme(.light, colors.value[Slot.accent] ?? defaultAccent),
+      darkTheme: glass ? glassTheme(.dark) : appTheme(.dark, colors.value[Slot.accent] ?? defaultAccent),
+      // The glass design is always dark; the system setting only counts for the normal design.
+      builder: glass ? (context, child) => Stack(children: [const GlassBackground(), ?child]) : null,
+      themeMode: glass ? .dark : .system,
       // Flutter's generated list still points at the old flutter_localizations delegates, which
       // material_ui widgets don't read, so Material/Cupertino strings come from material_ui.
       localizationsDelegates: const [
@@ -30,6 +35,7 @@ class UntisPlusApp extends ConsumerWidget {
         AsyncData() => const HomeShell(),
         _ => const Scaffold(body: Center(child: CircularProgressIndicator.adaptive())),
       },
-    ));
+    );
+    });
   }
 }

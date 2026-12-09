@@ -35,4 +35,20 @@ void main() {
     expect(body, startsWith('Mon 11/23 08:50 AM: exam'));
     expect(body, endsWith('+2 more'));
   });
+
+  test('next-day summary: regular, or what is special', () {
+    final l = lookupAppLocalizations(const Locale('de'));
+    Lesson x(LessonStatus status, String subject) => Lesson(
+          id: 1,
+          start: DateTime(2026, 11, 24, 8),
+          end: DateTime(2026, 11, 24, 9),
+          subjects: [Named(id: 1, name: subject)],
+          status: status,
+        );
+    expect(nextDayText(l, [x(.regular, 'D')]), 'Regulärer Unterricht, keine Änderungen');
+    expect(
+      nextDayText(l, [x(.exam, 'AM'), x(.cancelled, 'E'), x(.substitution, 'D'), x(.roomChange, 'BSP')]),
+      'Test: AM\nEntfall: E\nSupplierung: D\nRaumänderung: BSP',
+    );
+  });
 }

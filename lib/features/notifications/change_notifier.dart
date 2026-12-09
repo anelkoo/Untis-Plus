@@ -5,6 +5,7 @@ import 'package:intl/intl.dart';
 
 import '../../core/l10n/app_localizations.dart';
 import '../../core/l10n/device_localizations.dart';
+import '../../core/settings.dart';
 import '../timetable/domain/lesson.dart';
 import '../timetable/domain/timetable_diff.dart';
 
@@ -25,6 +26,25 @@ String changeText(AppLocalizations l, String locale, LessonChange change) {
     .exam => l.changeExam(label),
     .added => l.changeAdded(label),
   };
+}
+
+/// Evening summary of [lessons] on one day: regular, or what is special about it.
+String nextDayText(AppLocalizations l, List<Lesson> lessons) {
+  String subjects(LessonStatus status) => {
+        for (final x in lessons.where((x) => x.status == status))
+          x.subjects.isNotEmpty ? x.subjects.map((n) => n.name).join(', ') : x.lessonText,
+      }.join(', ');
+  final parts = [
+    for (final (status, text) in [
+      (LessonStatus.exam, l.nextDayExam),
+      (LessonStatus.cancelled, l.nextDayCancelled),
+      (LessonStatus.substitution, l.nextDaySubstitution),
+      (LessonStatus.irregular, l.nextDaySubstitution),
+      (LessonStatus.roomChange, l.nextDayRoom),
+    ])
+      if (lessons.any((x) => x.status == status)) text(subjects(status)),
+  ];
+  return parts.isEmpty ? l.nextDayRegular : parts.join('\n');
 }
 
 /// Notification body: the first few changes, then "+N more".
@@ -101,5 +121,37 @@ Future<bool> notifyChanges(List<LessonChange> changes) async {
     return true;
   } on Object {
     return false;
+  }
+}
+
+/// From 17:00, once per day: what tomorrow brings, if the user turned it on and tomorrow has
+/// lessons. [lessonsOn] reads the stored timetable. Never throws.
+Future<void> notifyNextDay(Future<List<Lesson>> Function(DateTime day) lessonsOn, {DateTime? now}) async {
+  try {
+    final t = now ?? DateTime.now();
+    if (!look.value.contains(Look.nextDaySummary) || t.hour < 17) return;
+    final tomorrow = DateTime(t.year, t.month, t.day + 1);
+    final key = DateFormat('yyyy-MM-dd').format(tomorrow);
+    if (await summarySentFor() == key) return;
+    final lessons = await lessonsOn(tomorrow);
+    if (lessons.isEmpty) return;
+    await initNotifications();
+    final l = deviceLocalizations();
+    final body = nextDayText(l, lessons);
+    await _plugin.show(
+      id: 2,
+      title: l.nextDayTitle(DateFormat.MEd(l.localeName).format(tomorrow)),
+      body: body,
+      notificationDetails: NotificationDetails(
+        android: AndroidNotificationDetails(
+          'next_day',
+          l.nextDayChannel,
+          styleInformation: BigTextStyleInformation(body),
+        ),
+      ),
+    );
+    await saveSummarySentFor(key);
+  } on Object {
+    // A missed summary must not break a refresh.
   }
 }

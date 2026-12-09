@@ -269,6 +269,50 @@ class AppLocalizationsDe extends AppLocalizations {
       'Gleiche Stunden mit Pause bis 15 Minuten verbinden';
 
   @override
+  String get settingsNotifications => 'Benachrichtigungen';
+
+  @override
+  String get lookNextDay => 'Abends Nachricht zum nächsten Tag';
+
+  @override
+  String get lookNextDayHint =>
+      'Ab 17 Uhr: regulärer Unterricht, Test, Entfall, Supplierung oder Raumänderung';
+
+  @override
+  String nextDayTitle(String day) {
+    return 'Morgen, $day';
+  }
+
+  @override
+  String get nextDayChannel => 'Nächster Tag';
+
+  @override
+  String get nextDayRegular => 'Regulärer Unterricht, keine Änderungen';
+
+  @override
+  String nextDayExam(String subjects) {
+    return 'Test: $subjects';
+  }
+
+  @override
+  String nextDayCancelled(String subjects) {
+    return 'Entfall: $subjects';
+  }
+
+  @override
+  String nextDaySubstitution(String subjects) {
+    return 'Supplierung: $subjects';
+  }
+
+  @override
+  String nextDayRoom(String subjects) {
+    return 'Raumänderung: $subjects';
+  }
+
+  @override
+  String get lookGlass => 'Glas-Design (Schwarz/Weiß, durchsichtige Flächen)';
+
+  @override
   String get lookHideNowNext => '„Jetzt“ und „Danach“ im Tag ausblenden';
 
   @override

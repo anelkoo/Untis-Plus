@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.3.9 (2026-12-09)
+
+### Added
+- Glass design setting: black and white, see-through frosted panes over soft white lights. Always dark.
+- Setting for an evening message about the next day (from 5 pm): regular lessons, or which tests, cancellations, substitutions and room changes are coming.
+
 ## 0.3.8 (2026-12-09)
 
 ### Changed

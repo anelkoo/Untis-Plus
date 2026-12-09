@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
 import 'core/l10n/app_localizations.dart';
+import 'core/theme/app_theme.dart';
 import 'features/exams/exams_screen.dart';
 import 'features/homework/homework_screen.dart';
 import 'features/more/more_drawer.dart';
@@ -44,7 +45,7 @@ class _HomeShellState extends State<HomeShell> {
         TimetableScreen(),
         ExamsScreen(),
       ]),
-      bottomNavigationBar: NavigationBar(
+      bottomNavigationBar: glassBlur(NavigationBar(
         selectedIndex: _tab,
         onDestinationSelected: (i) => setState(() => _tab = i),
         destinations: [
@@ -52,7 +53,7 @@ class _HomeShellState extends State<HomeShell> {
           NavigationDestination(icon: const Icon(Icons.calendar_today_outlined), label: l.navTimetable),
           NavigationDestination(icon: const Icon(Icons.edit_note), label: l.navTests),
         ],
-      ),
+      )),
     );
   }
 }
