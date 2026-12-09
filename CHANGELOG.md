@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.3.8 (2026-12-09)
+
+### Changed
+- Change notifications show the date of each lesson, e.g. `Di 8.12. 08:00`.
+
 ## 0.3.7 (2026-12-02)
 
 ### Changed

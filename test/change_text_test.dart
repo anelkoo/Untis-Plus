@@ -21,18 +21,18 @@ LessonChange _c(ChangeKind kind, {int hour = 8}) => (
 void main() {
   setUpAll(() => initializeDateFormatting());
 
-  test('German lines name day, time and subject', () {
+  test('German lines name day, date, time and subject', () {
     final l = lookupAppLocalizations(const Locale('de'));
-    expect(changeText(l, 'de', _c(.cancelled)), 'Mo 08:50 AM: entfällt');
-    expect(changeText(l, 'de', _c(.substitution)), 'Mo 08:50 AM: Vertretung MUE');
-    expect(changeText(l, 'de', _c(.roomChanged)), 'Mo 08:50 AM: jetzt in E14');
+    expect(changeText(l, 'de', _c(.cancelled)), 'Mo 23.11. 08:50 AM: entfällt');
+    expect(changeText(l, 'de', _c(.substitution)), 'Mo 23.11. 08:50 AM: Vertretung MUE');
+    expect(changeText(l, 'de', _c(.roomChanged)), 'Mo 23.11. 08:50 AM: jetzt in E14');
   });
 
   test('long lists are cut after five lines', () {
     final l = lookupAppLocalizations(const Locale('en'));
     final body = changesBody(l, 'en', [for (var i = 0; i < 7; i++) _c(.exam)]);
     expect(body.split('\n'), hasLength(6));
-    expect(body, startsWith('Mon 08:50 AM: exam'));
+    expect(body, startsWith('Mon 11/23 08:50 AM: exam'));
     expect(body, endsWith('+2 more'));
   });
 }

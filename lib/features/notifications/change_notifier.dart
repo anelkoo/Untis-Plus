@@ -8,12 +8,13 @@ import '../../core/l10n/device_localizations.dart';
 import '../timetable/domain/lesson.dart';
 import '../timetable/domain/timetable_diff.dart';
 
-/// One line per change, e.g. "Mo 08:50 AM: entfällt".
+/// One line per change, e.g. "Mo 8.12. 08:50 Mathe: entfällt".
 String changeText(AppLocalizations l, String locale, LessonChange change) {
   final lesson = change.lesson;
   String names(List<Named> list) => list.map((n) => n.name).join(', ');
   final label = [
     DateFormat.E(locale).format(lesson.start),
+    DateFormat.Md(locale).format(lesson.start),
     DateFormat.Hm(locale).format(lesson.start),
     if (lesson.subjects.isNotEmpty) names(lesson.subjects) else lesson.lessonText,
   ].where((s) => s.isNotEmpty).join(' ');
