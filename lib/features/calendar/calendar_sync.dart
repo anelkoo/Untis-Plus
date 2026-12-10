@@ -1,8 +1,6 @@
 import 'dart:io';
 
-import 'package:device_calendar/device_calendar.dart';
-import 'package:material_ui/material_ui.dart' show Color;
-import 'package:timezone/timezone.dart' as tz;
+import 'package:device_calendar_plus/device_calendar_plus.dart';
 
 import '../../core/settings.dart';
 import '../timetable/data/timetable_repository.dart';
@@ -17,7 +15,7 @@ const _calendarName = 'Untis+';
 /// How far ahead the device calendar is filled.
 const syncWeeks = 4;
 
-final _plugin = DeviceCalendarPlugin();
+DeviceCalendar get _plugin => DeviceCalendar.instance;
 
 /// What one lesson looks like as a calendar event. Cancelled lessons get a marker in the
 /// title instead of disappearing, so the gap in the calendar has a reason.
@@ -30,19 +28,18 @@ final _plugin = DeviceCalendarPlugin();
 /// Asks for calendar access; false when the user says no.
 Future<bool> requestCalendarAccess() async {
   try {
-    return (await _plugin.requestPermissions()).data ?? false;
+    return await _plugin.requestPermissions() == CalendarPermissionStatus.granted;
   } on Object {
     return false;
   }
 }
 
 Future<String?> _calendarId({required bool create}) async {
-  final calendars = (await _plugin.retrieveCalendars()).data ?? const <Calendar>[];
-  for (final c in calendars) {
-    if (c.name == _calendarName && c.isReadOnly != true) return c.id;
+  for (final c in await _plugin.listCalendars()) {
+    if (c.name == _calendarName && !c.readOnly) return c.id;
   }
   if (!create) return null;
-  return (await _plugin.createCalendar(_calendarName, calendarColor: const Color(0xFF2F5D8A), localAccountName: _calendarName)).data;
+  return _plugin.createCalendar(name: _calendarName, colorHex: '#2F5D8A');
 }
 
 /// Replaces the events of the next [syncWeeks] weeks in the app's own "Untis+" calendar with my
@@ -51,7 +48,7 @@ Future<String?> _calendarId({required bool create}) async {
 Future<void> syncDeviceCalendar(TimetableRepository repo, String cancelledLabel, {DateTime? now}) async {
   if (!calendarSyncSupported || !look.value.contains(Look.deviceCalendar)) return;
   try {
-    if ((await _plugin.hasPermissions()).data != true) return;
+    if (await _plugin.hasPermissions() != CalendarPermissionStatus.granted) return;
     final id = await _calendarId(create: true);
     if (id == null) return;
     final t = now ?? DateTime.now();
@@ -72,19 +69,19 @@ Future<void> syncDeviceCalendar(TimetableRepository repo, String cancelledLabel,
     }
     if (!to.isAfter(from)) return;
     final lessons = [for (final x in weeks) if (!x.start.isBefore(from) && x.start.isBefore(to)) x];
-    final old = (await _plugin.retrieveEvents(id, RetrieveEventsParams(startDate: from, endDate: to))).data ?? const <Event>[];
-    for (final e in old) {
-      if (e.eventId != null) await _plugin.deleteEvent(id, e.eventId);
+    for (final e in await _plugin.listEvents(from, to, calendarIds: [id])) {
+      await _plugin.deleteEvent(instanceId: e.instanceId);
     }
     for (final x in lessons) {
       final text = eventText(x, cancelledLabel);
-      await _plugin.createOrUpdateEvent(Event(
-        id,
+      await _plugin.createEvent(
+        calendarId: id,
         title: text.title,
-        start: tz.TZDateTime.from(x.start, tz.UTC),
-        end: tz.TZDateTime.from(x.end, tz.UTC),
+        startDate: x.start,
+        endDate: x.end,
         description: text.description,
-      )..location = text.location);
+        location: text.location,
+      );
     }
   } on Object {
     // The calendar is a copy; the next refresh tries again.
