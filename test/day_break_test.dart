@@ -34,7 +34,7 @@ void main() {
         ),
       ),
     ));
-    expect(find.text('Free 11:00 to 11:15'), findsOneWidget);
+    expect(find.text('Free from 11:00 to 11:15'), findsOneWidget);
     expect(find.textContaining('Free'), findsOneWidget);
   });
 }

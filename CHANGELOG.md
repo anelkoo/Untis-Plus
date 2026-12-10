@@ -1,5 +1,22 @@
 # Changelog
 
+## 0.4.0 (2026-12-10)
+
+### Added
+- Tick off homework in the app. A note explains that ticks stay on this device, until you pick "Don't show again".
+- Your own note per lesson, shown in the day and week view.
+- Free rooms: which rooms have no lesson now or at a time you pick, and until when.
+- Statistics: lessons per subject, cancellations and substitutions per month, missed lessons per month since the start of the school year.
+- Evening reminder for homework due tomorrow (setting).
+- Share the shown day or week as an image.
+- Phone calendar: an own "Untis+" calendar with the next 4 weeks, kept up to date (setting, Android and iOS).
+- Desktop: tray icon with the current and next lesson, closing hides to the tray, start with the system (setting).
+- Privacy page and an error log you can share from the settings.
+
+### Changed
+- Lesson titles in the week view shrink to fit instead of wrapping when icons are shown.
+- English texts reworded in several places.
+
 ## 0.3.10 (2026-12-10)
 
 ### Changed

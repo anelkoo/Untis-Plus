@@ -488,55 +488,60 @@ class _LessonCard extends ConsumerWidget {
                   )
                 : null,
             padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 2),
-            child: Text.rich(
-              TextSpan(
-                children: [
-                  if (status != null)
+            child: ValueListenableBuilder(
+              valueListenable: lessonNotes,
+              builder: (context, notes, _) => Text.rich(
+                TextSpan(
+                  children: [
+                    // Icons and title on one line, shrunk to fit instead of wrapping.
                     WidgetSpan(
-                      alignment: .middle,
-                      child: Padding(
-                        padding: const EdgeInsets.only(right: 2),
-                        child: Icon(
-                          status.icon,
-                          size: 13,
-                          color: colors.border ?? colors.foreground,
+                      child: FittedBox(
+                        fit: .scaleDown,
+                        alignment: .centerLeft,
+                        child: Text.rich(
+                          TextSpan(children: [
+                            for (final (show, icon, color) in [
+                              (status != null, status?.icon, colors.border ?? colors.foreground),
+                              (homework, Icons.menu_book_outlined, colors.foreground),
+                              (notes.containsKey(noteKey(lesson)), Icons.sticky_note_2_outlined, colors.foreground),
+                            ])
+                              if (show)
+                                WidgetSpan(
+                                  alignment: .middle,
+                                  child: Padding(
+                                    padding: const EdgeInsets.only(right: 2),
+                                    child: Icon(icon, size: 13, color: color),
+                                  ),
+                                ),
+                            TextSpan(
+                              text: lessonTitle(lesson),
+                              style: text.labelLarge?.copyWith(
+                                color: colors.foreground,
+                                fontWeight: .w600,
+                                decoration: cancelled ? TextDecoration.lineThrough : null,
+                              ),
+                            ),
+                          ]),
+                          maxLines: 1,
+                          softWrap: false,
                         ),
                       ),
                     ),
-                  if (homework)
-                    WidgetSpan(
-                      alignment: .middle,
-                      child: Padding(
-                        padding: const EdgeInsets.only(right: 2),
-                        child: Icon(
-                          Icons.menu_book_outlined,
-                          size: 13,
-                          color: colors.foreground,
+                    for (final line in [
+                      joinNames(lesson.rooms),
+                      joinNames(showClasses ? lesson.classes : lesson.teachers),
+                    ])
+                      if (line.isNotEmpty)
+                        TextSpan(
+                          text: '\n$line',
+                          style: text.labelSmall?.copyWith(
+                            color: colors.foreground,
+                          ),
                         ),
-                      ),
-                    ),
-                  TextSpan(
-                    text: lessonTitle(lesson),
-                    style: text.labelLarge?.copyWith(
-                      color: colors.foreground,
-                      fontWeight: .w600,
-                      decoration: cancelled ? TextDecoration.lineThrough : null,
-                    ),
-                  ),
-                  for (final line in [
-                    joinNames(lesson.rooms),
-                    joinNames(showClasses ? lesson.classes : lesson.teachers),
-                  ])
-                    if (line.isNotEmpty)
-                      TextSpan(
-                        text: '\n$line',
-                        style: text.labelSmall?.copyWith(
-                          color: colors.foreground,
-                        ),
-                      ),
-                ],
+                  ],
+                ),
+                overflow: .clip,
               ),
-              overflow: .clip,
             ),
           ),
         ),

@@ -6,7 +6,9 @@ import '../../core/db/app_database.dart';
 import '../../core/settings.dart';
 import '../../core/network/dio_factory.dart';
 import '../../core/network/webuntis_client.dart';
+import '../../core/l10n/device_localizations.dart';
 import '../auth/data/credentials_store.dart';
+import '../calendar/calendar_sync.dart';
 import '../notifications/change_notifier.dart';
 import '../timetable/data/timetable_repository.dart';
 import '../timetable/domain/lesson.dart';
@@ -41,11 +43,13 @@ Future<void> refreshMine(TimetableRepository repo, {required Duration minAge, Da
   } on Object {
     // Some schools don't share homework; the rest of the refresh is unaffected.
   }
+  await notifyHomeworkDue(await repo.cachedHomework() ?? const [], now: t);
+  await syncDeviceCalendar(repo, deviceLocalizations().statusCancelled, now: t);
 }
 
 @pragma('vm:entry-point')
 void backgroundDispatcher() => Workmanager().executeTask((task, _) async {
-      await loadSettings(); // the next-day summary switch
+      await loadSettings(); // the reminder switches and the app's own homework ticks
       final credentials = await CredentialsStore().read();
       if (credentials == null) return true;
       final db = AppDatabase();

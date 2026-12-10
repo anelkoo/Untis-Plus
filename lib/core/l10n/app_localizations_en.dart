@@ -151,14 +151,14 @@ class AppLocalizationsEn extends AppLocalizations {
   String get allRoomsLabel => 'All rooms';
 
   @override
-  String get otherTimetables => 'Other timetable';
+  String get otherTimetables => 'Other timetables';
 
   @override
   String get ownTimetable => 'Your timetable';
 
   @override
   String breakLabel(String from, String to) {
-    return 'Free $from to $to';
+    return 'Free from $from to $to';
   }
 
   @override
@@ -227,7 +227,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String changeSubstitution(String lesson, String teacher) {
-    return '$lesson: substitute $teacher';
+    return '$lesson: substituted by $teacher';
   }
 
   @override
@@ -265,7 +265,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get lookMergeBreaks =>
-      'Join identical lessons with a break of up to 15 minutes';
+      'Join identical lessons separated by a break of up to 15 minutes';
 
   @override
   String get settingsNotifications => 'Notifications';
@@ -275,7 +275,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get lookNextDayHint =>
-      'From 5 pm: regular lessons, test, cancelled, substitution or room change';
+      'From 5 pm: regular lessons, or any tests, cancellations, substitutions and room changes';
 
   @override
   String nextDayTitle(String day) {
@@ -410,7 +410,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get navMore => 'More';
 
   @override
-  String get homeworkNone => 'No homework in sight.';
+  String get homeworkNone => 'No homework coming up.';
 
   @override
   String get homeworkOverdue => 'Overdue';
@@ -431,7 +431,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get homeworkDone => 'Done';
 
   @override
-  String get testsNone => 'No tests in sight.';
+  String get testsNone => 'No tests coming up.';
 
   @override
   String get errorNetwork =>
@@ -454,4 +454,171 @@ class AppLocalizationsEn extends AppLocalizations {
   String errorServer(String message) {
     return 'WebUntis reported an error: $message';
   }
+
+  @override
+  String get localHintTitle => 'Saved on this device only';
+
+  @override
+  String get localHintText =>
+      'Ticked-off homework and your own notes are saved on this device only. WebUntis and your teachers can\'t see them. Deleting the app removes them.';
+
+  @override
+  String get dontShowAgain => 'Don\'t show again';
+
+  @override
+  String get homeworkMarkDone => 'Tick off as done';
+
+  @override
+  String get homeworkMarkOpen => 'Mark as open again';
+
+  @override
+  String get noteLabel => 'Note';
+
+  @override
+  String get noteAdd => 'Add note';
+
+  @override
+  String get noteHint => 'e.g. bring a calculator';
+
+  @override
+  String get noteSave => 'Save';
+
+  @override
+  String get noteDelete => 'Delete';
+
+  @override
+  String get freeRooms => 'Free rooms';
+
+  @override
+  String get freeRoomsHint =>
+      'Rooms without a lesson according to every class timetable. Rooms not used at all this week are missing.';
+
+  @override
+  String freeRoomsAt(String day, String time) {
+    return '$day, $time';
+  }
+
+  @override
+  String freeRoomsUntil(String time) {
+    return 'free until $time';
+  }
+
+  @override
+  String get freeRoomsRestOfDay => 'free for the rest of the school day';
+
+  @override
+  String get freeRoomsNone => 'No room is free at this time.';
+
+  @override
+  String get freeRoomsNoLessons => 'No lessons on this day.';
+
+  @override
+  String get freeRoomsPickTime => 'Pick another time';
+
+  @override
+  String get settingsAbout => 'About';
+
+  @override
+  String get privacyTitle => 'Privacy';
+
+  @override
+  String get privacyText =>
+      'Untis+ has no server of its own, no ads and no tracking.\n\nYour sign-in details are stored encrypted on this device (Keychain or Android Keystore) and are only sent to your school\'s WebUntis server.\n\nThe school search sends the name you type to mobile.webuntis.com.\n\nTimetable, homework, tests and absences come from your school and are cached on this device so the app works offline.\n\nTicked-off homework, your notes, settings and the error log stay on this device. The error log only leaves it if you share it yourself.\n\nSigning out deletes your sign-in details. Deleting the app removes everything.';
+
+  @override
+  String get errorLog => 'Error log';
+
+  @override
+  String get errorLogHint =>
+      'Crashes are recorded on this device only. You can share them, for example in a GitHub issue.';
+
+  @override
+  String get errorLogShare => 'Share error log';
+
+  @override
+  String get errorLogEmpty => 'No errors recorded so far.';
+
+  @override
+  String get errorLogClear => 'Clear error log';
+
+  @override
+  String get homeworkReminder => 'Evening homework reminder';
+
+  @override
+  String get homeworkReminderHint =>
+      'From 5 pm, when something is due tomorrow';
+
+  @override
+  String homeworkReminderTitle(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count homework tasks due tomorrow',
+      one: '1 homework due tomorrow',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get homeworkReminderChannel => 'Homework';
+
+  @override
+  String get shareImage => 'Share as image';
+
+  @override
+  String get statsTitle => 'Statistics';
+
+  @override
+  String get statsLoading =>
+      'Loading every week since the start of the school year. This takes a moment the first time.';
+
+  @override
+  String statsSummary(int total, int cancelled, int substituted) {
+    return '$total lessons so far, $cancelled cancelled, $substituted with a substitute';
+  }
+
+  @override
+  String get statsHint =>
+      'Since the start of the school year, from your timetable.';
+
+  @override
+  String get statsPerSubject => 'Lessons per subject';
+
+  @override
+  String statsSubjectChanges(int cancelled, int substituted) {
+    return '$cancelled cancelled · $substituted substituted';
+  }
+
+  @override
+  String get statsCancelledPerMonth => 'Cancellations per month';
+
+  @override
+  String get statsSubstitutedPerMonth => 'Substitutions per month';
+
+  @override
+  String get statsAbsencesPerMonth => 'Missed lessons per month';
+
+  @override
+  String get deviceCalendar => 'Add to the phone\'s calendar';
+
+  @override
+  String get deviceCalendarHint =>
+      'Its own \"Untis+\" calendar with the next 4 weeks, renewed on every refresh. Turning it off deletes it.';
+
+  @override
+  String get settingsDesktop => 'Desktop';
+
+  @override
+  String get desktopTray =>
+      'Keep running in the tray and start with the system';
+
+  @override
+  String get desktopTrayHint =>
+      'Closing hides the window. The icon shows the current and next lesson.';
+
+  @override
+  String get trayOpen => 'Open';
+
+  @override
+  String get trayQuit => 'Quit';
 }

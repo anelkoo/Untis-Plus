@@ -3,6 +3,14 @@ import '../timetable/data/timetable_repository.dart';
 /// One homework entry. [due] is the due day at midnight; [done] is the school's `completed` flag.
 typedef Homework = ({int id, String subject, String teacher, String text, DateTime due, bool done});
 
+/// [homework] with the entries the user ticked off in this app marked as done.
+List<Homework> withLocalDone(List<Homework> homework, Set<int> ticked) => [
+      for (final h in homework)
+        ticked.contains(h.id) && !h.done
+            ? (id: h.id, subject: h.subject, teacher: h.teacher, text: h.text, due: h.due, done: true)
+            : h,
+    ];
+
 enum HomeworkGroup { overdue, today, tomorrow, week, later, done }
 
 /// Parses the `data` of `/api/homeworks/lessons`, due soonest first. Entries that don't parse are skipped.

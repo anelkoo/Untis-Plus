@@ -6,6 +6,7 @@ import 'package:intl/intl.dart';
 import '../../core/l10n/app_localizations.dart';
 import '../../core/l10n/device_localizations.dart';
 import '../../core/settings.dart';
+import '../homework/homework.dart';
 import '../timetable/domain/lesson.dart';
 import '../timetable/domain/timetable_diff.dart';
 
@@ -153,5 +154,40 @@ Future<void> notifyNextDay(Future<List<Lesson>> Function(DateTime day) lessonsOn
     await saveSummarySentFor(key);
   } on Object {
     // A missed summary must not break a refresh.
+  }
+}
+
+/// From 5 pm, once a day: the open homework due tomorrow (not ticked off in WebUntis or the
+/// app). Nothing when there is none or the switch is off.
+Future<void> notifyHomeworkDue(List<Homework> homework, {DateTime? now}) async {
+  try {
+    final t = now ?? DateTime.now();
+    if (!look.value.contains(Look.homeworkReminder) || t.hour < 17) return;
+    final tomorrow = DateTime(t.year, t.month, t.day + 1);
+    final key = DateFormat('yyyy-MM-dd').format(tomorrow);
+    if (await summarySentFor('homework') == key) return;
+    final due = [
+      for (final h in homework)
+        if (!h.done && !doneHomework.value.contains(h.id) && h.due == tomorrow) h,
+    ];
+    if (due.isEmpty) return;
+    await initNotifications();
+    final l = deviceLocalizations();
+    final body = [for (final h in due) h.subject.isEmpty ? h.text : '${h.subject}: ${h.text}'].join('\n');
+    await _plugin.show(
+      id: 3,
+      title: l.homeworkReminderTitle(due.length),
+      body: body,
+      notificationDetails: NotificationDetails(
+        android: AndroidNotificationDetails(
+          'homework',
+          l.homeworkReminderChannel,
+          styleInformation: BigTextStyleInformation(body),
+        ),
+      ),
+    );
+    await saveSummarySentFor(key, 'homework');
+  } on Object {
+    // A missed reminder must not break a refresh.
   }
 }

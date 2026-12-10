@@ -1,16 +1,21 @@
 import 'dart:async';
 import 'dart:io';
+import 'dart:ui' as ui;
 
 import 'package:flutter/gestures.dart' show PointerDeviceKind;
+import 'package:flutter/rendering.dart' show RenderRepaintBoundary;
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:path_provider/path_provider.dart';
+import 'package:share_plus/share_plus.dart';
 
 import '../../../core/errors/failure_text.dart';
 import '../../../core/l10n/app_localizations.dart';
 import '../../../core/settings.dart';
 import '../../background/background_refresh.dart';
+import '../../desktop/desktop_tray.dart';
 import '../../more/more_drawer.dart';
 import '../../notifications/change_notifier.dart';
 import '../data/timetable_repository.dart';
@@ -42,6 +47,28 @@ class _TimetableScreenState extends ConsumerState<TimetableScreen> {
   // On Saturday and Sunday, start with the coming week.
   final _baseMonday = mondayOf(clock().add(const Duration(days: 2)));
   bool? _weekMode; // null until the screen width picks a default
+  final _shot = GlobalKey();
+
+  /// Shares the shown day or week as a PNG, e.g. for the class group chat.
+  Future<void> _shareImage() async {
+    final boundary = _shot.currentContext?.findRenderObject() as RenderRepaintBoundary?;
+    if (boundary == null) return;
+    final background = Theme.of(context).canvasColor;
+    final shot = await boundary.toImage(pixelRatio: 3);
+    // The page colour under it, so the image isn't see-through in the glass design.
+    final recorder = ui.PictureRecorder();
+    Canvas(recorder)
+      ..drawColor(background, BlendMode.src)
+      ..drawImage(shot, Offset.zero, Paint());
+    final image = await recorder.endRecording().toImage(shot.width, shot.height);
+    shot.dispose();
+    final png = await image.toByteData(format: ui.ImageByteFormat.png);
+    image.dispose();
+    if (png == null) return;
+    final file = File('${(await getTemporaryDirectory()).path}/untis-plus-${DateFormat('yyyy-MM-dd').format(_shownDay)}.png');
+    await file.writeAsBytes(png.buffer.asUint8List());
+    await SharePlus.instance.share(ShareParams(files: [XFile(file.path, mimeType: 'image/png')]));
+  }
   late PageController _pager;
   int _page = _anchor;
   // null: my own timetable; else a teacher's, room's or class's, filtered from all classes.
@@ -168,6 +195,10 @@ class _TimetableScreenState extends ConsumerState<TimetableScreen> {
 
   @override
   Widget build(BuildContext context) {
+    // Feeds the desktop tray's "now / next" tooltip.
+    if (isDesktop) {
+      if (ref.watch(weekProvider(me, mondayOf(clock()))).value case final week?) trayLessons.value = week.lessons;
+    }
     if (_weekMode == null) {
       _setMode(savedWeekMode ?? MediaQuery.sizeOf(context).width >= 600);
     }
@@ -229,6 +260,11 @@ class _TimetableScreenState extends ConsumerState<TimetableScreen> {
               },
             ),
             actions: [
+              IconButton(
+                tooltip: l.shareImage,
+                icon: const Icon(Icons.ios_share),
+                onPressed: _shareImage,
+              ),
               PopupMenuButton<Pick>(
                 tooltip: l.otherTimetables,
                 icon: const Icon(Icons.person_search_outlined),
@@ -302,7 +338,9 @@ class _TimetableScreenState extends ConsumerState<TimetableScreen> {
               ),
               Expanded(
                 // Rebuilds the pages when a look toggle or colour changes.
-                child: ListenableBuilder(
+                child: RepaintBoundary(
+                  key: _shot,
+                  child: ListenableBuilder(
                   listenable: Listenable.merge([look, colors, weekZoom]),
                   builder: (context, _) => ScrollConfiguration(
                     // The mouse drags the pages like a finger or a touchpad does.
@@ -323,6 +361,7 @@ class _TimetableScreenState extends ConsumerState<TimetableScreen> {
                       },
                     ),
                   ),
+                ),
                 ),
               ),
             ],

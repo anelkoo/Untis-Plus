@@ -75,5 +75,9 @@
 		<string>UIInterfaceOrientationLandscapeLeft</string>
 		<string>UIInterfaceOrientationLandscapeRight</string>
 	</array>
+	<key>NSCalendarsUsageDescription</key>
+	<string>Untis+ trägt deinen Stundenplan in einen eigenen Kalender ein, wenn du das in den Einstellungen einschaltest.</string>
+	<key>NSCalendarsFullAccessUsageDescription</key>
+	<string>Untis+ trägt deinen Stundenplan in einen eigenen Kalender ein, wenn du das in den Einstellungen einschaltest.</string>
 </dict>
 </plist>

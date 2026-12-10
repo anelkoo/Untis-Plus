@@ -1,11 +1,15 @@
 import 'dart:math' as math;
 
 import 'package:material_ui/material_ui.dart';
+import 'package:share_plus/share_plus.dart';
 
 import '../../core/adaptive_sheet.dart';
+import '../../core/error_log.dart';
 import '../../core/l10n/app_localizations.dart';
 import '../../core/settings.dart';
 import '../../core/theme/app_theme.dart';
+import '../calendar/calendar_sync.dart';
+import '../desktop/desktop_tray.dart';
 import '../timetable/presentation/lesson_widgets.dart';
 
 /// Appearance toggles and a colour for the app, each kind of lesson and the holidays.
@@ -91,6 +95,35 @@ class SettingsScreen extends StatelessWidget {
             (Look.hideNowNext, l.lookHideNowNext),
             (Look.mergeOverBreaks, l.lookMergeBreaks),
           ]),
+          if (calendarSyncSupported)
+            ValueListenableBuilder(
+              valueListenable: look,
+              builder: (context, on, _) => SwitchListTile(
+                value: on.contains(Look.deviceCalendar),
+                onChanged: (v) async {
+                  if (v && !await requestCalendarAccess()) return;
+                  if (!v) await removeDeviceCalendar();
+                  await toggleLook(Look.deviceCalendar);
+                },
+                title: Text(l.deviceCalendar),
+                subtitle: Text(l.deviceCalendarHint),
+              ),
+            ),
+          if (isDesktop) ...[
+            header(l.settingsDesktop),
+            ValueListenableBuilder(
+              valueListenable: look,
+              builder: (context, on, _) => SwitchListTile(
+                value: on.contains(Look.desktopTray),
+                onChanged: (v) async {
+                  await toggleLook(Look.desktopTray);
+                  await applyDesktopTray(v);
+                },
+                title: Text(l.desktopTray),
+                subtitle: Text(l.desktopTrayHint),
+              ),
+            ),
+          ],
           header(l.settingsNotifications),
           ValueListenableBuilder(
             valueListenable: look,
@@ -101,7 +134,57 @@ class SettingsScreen extends StatelessWidget {
               subtitle: Text(l.lookNextDayHint),
             ),
           ),
+          ValueListenableBuilder(
+            valueListenable: look,
+            builder: (context, on, _) => SwitchListTile(
+              value: on.contains(Look.homeworkReminder),
+              onChanged: (_) => toggleLook(Look.homeworkReminder),
+              title: Text(l.homeworkReminder),
+              subtitle: Text(l.homeworkReminderHint),
+            ),
+          ),
+          header(l.settingsAbout),
+          ListTile(
+            leading: const Icon(Icons.privacy_tip_outlined),
+            title: Text(l.privacyTitle),
+            onTap: () => Navigator.push(context, MaterialPageRoute<void>(builder: (_) => const PrivacyScreen())),
+          ),
+          ListTile(
+            leading: const Icon(Icons.bug_report_outlined),
+            title: Text(l.errorLogShare),
+            subtitle: Text(l.errorLogHint),
+            onTap: () => _shareErrorLog(context),
+          ),
         ],
+      ),
+    );
+  }
+}
+
+/// Shares the crash log as a file, or says there is none.
+Future<void> _shareErrorLog(BuildContext context) async {
+  final l = AppLocalizations.of(context);
+  final messenger = ScaffoldMessenger.of(context);
+  final file = await errorLogFile();
+  if (!await file.exists() || await file.length() == 0) {
+    messenger.showSnackBar(SnackBar(content: Text(l.errorLogEmpty)));
+    return;
+  }
+  await SharePlus.instance.share(ShareParams(files: [XFile(file.path, mimeType: 'text/plain')], subject: l.errorLog));
+}
+
+/// What the app stores and sends where.
+class PrivacyScreen extends StatelessWidget {
+  const PrivacyScreen({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    final l = AppLocalizations.of(context);
+    return Scaffold(
+      appBar: AppBar(title: Text(l.privacyTitle)),
+      body: SingleChildScrollView(
+        padding: EdgeInsets.fromLTRB(16, 16, 16, 24 + MediaQuery.paddingOf(context).bottom),
+        child: Text(l.privacyText, style: Theme.of(context).textTheme.bodyLarge),
       ),
     );
   }

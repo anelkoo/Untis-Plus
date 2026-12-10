@@ -5,6 +5,8 @@ import 'package:material_ui/material_ui.dart';
 import '../../core/db/app_database.dart';
 import '../../core/errors/failure_text.dart';
 import '../../core/l10n/app_localizations.dart';
+import '../../core/local_hint.dart';
+import '../../core/settings.dart';
 import '../../core/striped_row.dart';
 import '../auth/presentation/auth_providers.dart';
 import '../more/more_drawer.dart';
@@ -39,7 +41,10 @@ class HomeworkScreen extends ConsumerWidget {
       body: RefreshIndicator.adaptive(
         onRefresh: () async => ref.invalidate(homeworkProvider),
         child: switch (ref.watch(homeworkProvider)) {
-          AsyncValue(:final List<Homework> value) => _list(context, value),
+          AsyncValue(:final List<Homework> value) => ValueListenableBuilder(
+              valueListenable: doneHomework,
+              builder: (context, ticked, _) => _list(context, withLocalDone(value, ticked)),
+            ),
           AsyncError(:final error) => ListView(padding: const EdgeInsets.all(24), children: [
               Text(failureText(l, error), textAlign: .center),
               const SizedBox(height: 16),
@@ -89,7 +94,17 @@ class HomeworkScreen extends ConsumerWidget {
               i,
               ListTile(
                 onTap: () => timetableJump.value = (start: h.due, end: null, subject: h.subject),
-                leading: Icon(h.done ? Icons.check_circle_outline : Icons.radio_button_unchecked),
+                leading: IconButton(
+                  tooltip: h.done ? l.homeworkMarkOpen : l.homeworkMarkDone,
+                  icon: Icon(h.done ? Icons.check_circle : Icons.radio_button_unchecked),
+                  // Done in WebUntis can't be undone here; only the app's own ticks can.
+                  onPressed: h.done && !doneHomework.value.contains(h.id)
+                      ? null
+                      : () async {
+                          await toggleHomeworkDone(h.id);
+                          if (context.mounted) await showLocalHint(context);
+                        },
+                ),
                 title: Text(h.subject.isEmpty ? h.text : h.subject),
                 subtitle: Text(
                   [if (h.subject.isNotEmpty) h.text, h.teacher].where((s) => s.isNotEmpty).join('\n'),

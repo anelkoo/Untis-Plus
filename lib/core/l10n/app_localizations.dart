@@ -859,6 +859,288 @@ abstract class AppLocalizations {
   /// In de, this message translates to:
   /// **'WebUntis meldet einen Fehler: {message}'**
   String errorServer(String message);
+
+  /// No description provided for @localHintTitle.
+  ///
+  /// In de, this message translates to:
+  /// **'Nur auf diesem Gerät'**
+  String get localHintTitle;
+
+  /// No description provided for @localHintText.
+  ///
+  /// In de, this message translates to:
+  /// **'Abgehakte Hausübungen und eigene Notizen werden nur auf diesem Gerät gespeichert. WebUntis und deine Lehrer sehen sie nicht. Wenn du die App löschst, sind sie weg.'**
+  String get localHintText;
+
+  /// No description provided for @dontShowAgain.
+  ///
+  /// In de, this message translates to:
+  /// **'Nicht erneut anzeigen'**
+  String get dontShowAgain;
+
+  /// No description provided for @homeworkMarkDone.
+  ///
+  /// In de, this message translates to:
+  /// **'Als erledigt abhaken'**
+  String get homeworkMarkDone;
+
+  /// No description provided for @homeworkMarkOpen.
+  ///
+  /// In de, this message translates to:
+  /// **'Wieder als offen markieren'**
+  String get homeworkMarkOpen;
+
+  /// No description provided for @noteLabel.
+  ///
+  /// In de, this message translates to:
+  /// **'Notiz'**
+  String get noteLabel;
+
+  /// No description provided for @noteAdd.
+  ///
+  /// In de, this message translates to:
+  /// **'Notiz hinzufügen'**
+  String get noteAdd;
+
+  /// No description provided for @noteHint.
+  ///
+  /// In de, this message translates to:
+  /// **'z. B. Taschenrechner mitnehmen'**
+  String get noteHint;
+
+  /// No description provided for @noteSave.
+  ///
+  /// In de, this message translates to:
+  /// **'Speichern'**
+  String get noteSave;
+
+  /// No description provided for @noteDelete.
+  ///
+  /// In de, this message translates to:
+  /// **'Löschen'**
+  String get noteDelete;
+
+  /// No description provided for @freeRooms.
+  ///
+  /// In de, this message translates to:
+  /// **'Freie Räume'**
+  String get freeRooms;
+
+  /// No description provided for @freeRoomsHint.
+  ///
+  /// In de, this message translates to:
+  /// **'Räume ohne Unterricht laut dem Stundenplan aller Klassen. Räume, die diese Woche nie verwendet werden, fehlen.'**
+  String get freeRoomsHint;
+
+  /// No description provided for @freeRoomsAt.
+  ///
+  /// In de, this message translates to:
+  /// **'{day}, {time}'**
+  String freeRoomsAt(String day, String time);
+
+  /// No description provided for @freeRoomsUntil.
+  ///
+  /// In de, this message translates to:
+  /// **'frei bis {time}'**
+  String freeRoomsUntil(String time);
+
+  /// No description provided for @freeRoomsRestOfDay.
+  ///
+  /// In de, this message translates to:
+  /// **'frei bis Schulschluss'**
+  String get freeRoomsRestOfDay;
+
+  /// No description provided for @freeRoomsNone.
+  ///
+  /// In de, this message translates to:
+  /// **'Um diese Zeit ist kein Raum frei.'**
+  String get freeRoomsNone;
+
+  /// No description provided for @freeRoomsNoLessons.
+  ///
+  /// In de, this message translates to:
+  /// **'An diesem Tag ist kein Unterricht.'**
+  String get freeRoomsNoLessons;
+
+  /// No description provided for @freeRoomsPickTime.
+  ///
+  /// In de, this message translates to:
+  /// **'Andere Zeit wählen'**
+  String get freeRoomsPickTime;
+
+  /// No description provided for @settingsAbout.
+  ///
+  /// In de, this message translates to:
+  /// **'Über die App'**
+  String get settingsAbout;
+
+  /// No description provided for @privacyTitle.
+  ///
+  /// In de, this message translates to:
+  /// **'Datenschutz'**
+  String get privacyTitle;
+
+  /// No description provided for @privacyText.
+  ///
+  /// In de, this message translates to:
+  /// **'Untis+ hat keinen eigenen Server, keine Werbung und kein Tracking.\n\nDeine Anmeldedaten liegen verschlüsselt auf diesem Gerät (Schlüsselbund bzw. Android Keystore) und gehen nur an den WebUntis-Server deiner Schule.\n\nDie Schulsuche fragt mobile.webuntis.com nach dem eingegebenen Namen.\n\nStundenplan, Hausübungen, Tests und Fehlstunden kommen von deiner Schule und werden auf diesem Gerät zwischengespeichert, damit die App offline geht.\n\nAbgehakte Hausübungen, eigene Notizen, Einstellungen und das Fehlerprotokoll bleiben nur auf diesem Gerät. Das Fehlerprotokoll verlässt das Gerät nur, wenn du es selbst teilst.\n\nAbmelden löscht die Anmeldedaten. Die App zu löschen entfernt alles.'**
+  String get privacyText;
+
+  /// No description provided for @errorLog.
+  ///
+  /// In de, this message translates to:
+  /// **'Fehlerprotokoll'**
+  String get errorLog;
+
+  /// No description provided for @errorLogHint.
+  ///
+  /// In de, this message translates to:
+  /// **'Abstürze werden nur auf diesem Gerät aufgezeichnet. Du kannst sie teilen, zum Beispiel in einem GitHub-Issue.'**
+  String get errorLogHint;
+
+  /// No description provided for @errorLogShare.
+  ///
+  /// In de, this message translates to:
+  /// **'Fehlerprotokoll teilen'**
+  String get errorLogShare;
+
+  /// No description provided for @errorLogEmpty.
+  ///
+  /// In de, this message translates to:
+  /// **'Bisher keine Fehler aufgezeichnet.'**
+  String get errorLogEmpty;
+
+  /// No description provided for @errorLogClear.
+  ///
+  /// In de, this message translates to:
+  /// **'Fehlerprotokoll löschen'**
+  String get errorLogClear;
+
+  /// No description provided for @homeworkReminder.
+  ///
+  /// In de, this message translates to:
+  /// **'Abends Erinnerung an Hausübungen'**
+  String get homeworkReminder;
+
+  /// No description provided for @homeworkReminderHint.
+  ///
+  /// In de, this message translates to:
+  /// **'Ab 17 Uhr, wenn für morgen etwas offen ist'**
+  String get homeworkReminderHint;
+
+  /// No description provided for @homeworkReminderTitle.
+  ///
+  /// In de, this message translates to:
+  /// **'{count, plural, =1{1 Hausübung für morgen} other{{count} Hausübungen für morgen}}'**
+  String homeworkReminderTitle(int count);
+
+  /// No description provided for @homeworkReminderChannel.
+  ///
+  /// In de, this message translates to:
+  /// **'Hausübungen'**
+  String get homeworkReminderChannel;
+
+  /// No description provided for @shareImage.
+  ///
+  /// In de, this message translates to:
+  /// **'Als Bild teilen'**
+  String get shareImage;
+
+  /// No description provided for @statsTitle.
+  ///
+  /// In de, this message translates to:
+  /// **'Statistik'**
+  String get statsTitle;
+
+  /// No description provided for @statsLoading.
+  ///
+  /// In de, this message translates to:
+  /// **'Lade alle Wochen seit Schulbeginn. Das dauert beim ersten Mal etwas.'**
+  String get statsLoading;
+
+  /// No description provided for @statsSummary.
+  ///
+  /// In de, this message translates to:
+  /// **'{total} Stunden bisher, {cancelled} entfallen, {substituted} suppliert'**
+  String statsSummary(int total, int cancelled, int substituted);
+
+  /// No description provided for @statsHint.
+  ///
+  /// In de, this message translates to:
+  /// **'Seit Schulbeginn, aus deinem Stundenplan.'**
+  String get statsHint;
+
+  /// No description provided for @statsPerSubject.
+  ///
+  /// In de, this message translates to:
+  /// **'Stunden pro Fach'**
+  String get statsPerSubject;
+
+  /// No description provided for @statsSubjectChanges.
+  ///
+  /// In de, this message translates to:
+  /// **'{cancelled} entfallen · {substituted} suppliert'**
+  String statsSubjectChanges(int cancelled, int substituted);
+
+  /// No description provided for @statsCancelledPerMonth.
+  ///
+  /// In de, this message translates to:
+  /// **'Entfall pro Monat'**
+  String get statsCancelledPerMonth;
+
+  /// No description provided for @statsSubstitutedPerMonth.
+  ///
+  /// In de, this message translates to:
+  /// **'Supplierungen pro Monat'**
+  String get statsSubstitutedPerMonth;
+
+  /// No description provided for @statsAbsencesPerMonth.
+  ///
+  /// In de, this message translates to:
+  /// **'Fehlstunden pro Monat'**
+  String get statsAbsencesPerMonth;
+
+  /// No description provided for @deviceCalendar.
+  ///
+  /// In de, this message translates to:
+  /// **'In den Handy-Kalender eintragen'**
+  String get deviceCalendar;
+
+  /// No description provided for @deviceCalendarHint.
+  ///
+  /// In de, this message translates to:
+  /// **'Eigener Kalender „Untis+“ mit den nächsten 4 Wochen, wird bei jeder Aktualisierung erneuert. Ausschalten löscht ihn.'**
+  String get deviceCalendarHint;
+
+  /// No description provided for @settingsDesktop.
+  ///
+  /// In de, this message translates to:
+  /// **'Desktop'**
+  String get settingsDesktop;
+
+  /// No description provided for @desktopTray.
+  ///
+  /// In de, this message translates to:
+  /// **'Im Infobereich weiterlaufen und mit dem System starten'**
+  String get desktopTray;
+
+  /// No description provided for @desktopTrayHint.
+  ///
+  /// In de, this message translates to:
+  /// **'Schließen versteckt das Fenster. Das Symbol zeigt die aktuelle und nächste Stunde.'**
+  String get desktopTrayHint;
+
+  /// No description provided for @trayOpen.
+  ///
+  /// In de, this message translates to:
+  /// **'Öffnen'**
+  String get trayOpen;
+
+  /// No description provided for @trayQuit.
+  ///
+  /// In de, this message translates to:
+  /// **'Beenden'**
+  String get trayQuit;
 }
 
 class _AppLocalizationsDelegate

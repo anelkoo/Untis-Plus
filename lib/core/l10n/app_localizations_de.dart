@@ -455,4 +455,170 @@ class AppLocalizationsDe extends AppLocalizations {
   String errorServer(String message) {
     return 'WebUntis meldet einen Fehler: $message';
   }
+
+  @override
+  String get localHintTitle => 'Nur auf diesem Gerät';
+
+  @override
+  String get localHintText =>
+      'Abgehakte Hausübungen und eigene Notizen werden nur auf diesem Gerät gespeichert. WebUntis und deine Lehrer sehen sie nicht. Wenn du die App löschst, sind sie weg.';
+
+  @override
+  String get dontShowAgain => 'Nicht erneut anzeigen';
+
+  @override
+  String get homeworkMarkDone => 'Als erledigt abhaken';
+
+  @override
+  String get homeworkMarkOpen => 'Wieder als offen markieren';
+
+  @override
+  String get noteLabel => 'Notiz';
+
+  @override
+  String get noteAdd => 'Notiz hinzufügen';
+
+  @override
+  String get noteHint => 'z. B. Taschenrechner mitnehmen';
+
+  @override
+  String get noteSave => 'Speichern';
+
+  @override
+  String get noteDelete => 'Löschen';
+
+  @override
+  String get freeRooms => 'Freie Räume';
+
+  @override
+  String get freeRoomsHint =>
+      'Räume ohne Unterricht laut dem Stundenplan aller Klassen. Räume, die diese Woche nie verwendet werden, fehlen.';
+
+  @override
+  String freeRoomsAt(String day, String time) {
+    return '$day, $time';
+  }
+
+  @override
+  String freeRoomsUntil(String time) {
+    return 'frei bis $time';
+  }
+
+  @override
+  String get freeRoomsRestOfDay => 'frei bis Schulschluss';
+
+  @override
+  String get freeRoomsNone => 'Um diese Zeit ist kein Raum frei.';
+
+  @override
+  String get freeRoomsNoLessons => 'An diesem Tag ist kein Unterricht.';
+
+  @override
+  String get freeRoomsPickTime => 'Andere Zeit wählen';
+
+  @override
+  String get settingsAbout => 'Über die App';
+
+  @override
+  String get privacyTitle => 'Datenschutz';
+
+  @override
+  String get privacyText =>
+      'Untis+ hat keinen eigenen Server, keine Werbung und kein Tracking.\n\nDeine Anmeldedaten liegen verschlüsselt auf diesem Gerät (Schlüsselbund bzw. Android Keystore) und gehen nur an den WebUntis-Server deiner Schule.\n\nDie Schulsuche fragt mobile.webuntis.com nach dem eingegebenen Namen.\n\nStundenplan, Hausübungen, Tests und Fehlstunden kommen von deiner Schule und werden auf diesem Gerät zwischengespeichert, damit die App offline geht.\n\nAbgehakte Hausübungen, eigene Notizen, Einstellungen und das Fehlerprotokoll bleiben nur auf diesem Gerät. Das Fehlerprotokoll verlässt das Gerät nur, wenn du es selbst teilst.\n\nAbmelden löscht die Anmeldedaten. Die App zu löschen entfernt alles.';
+
+  @override
+  String get errorLog => 'Fehlerprotokoll';
+
+  @override
+  String get errorLogHint =>
+      'Abstürze werden nur auf diesem Gerät aufgezeichnet. Du kannst sie teilen, zum Beispiel in einem GitHub-Issue.';
+
+  @override
+  String get errorLogShare => 'Fehlerprotokoll teilen';
+
+  @override
+  String get errorLogEmpty => 'Bisher keine Fehler aufgezeichnet.';
+
+  @override
+  String get errorLogClear => 'Fehlerprotokoll löschen';
+
+  @override
+  String get homeworkReminder => 'Abends Erinnerung an Hausübungen';
+
+  @override
+  String get homeworkReminderHint =>
+      'Ab 17 Uhr, wenn für morgen etwas offen ist';
+
+  @override
+  String homeworkReminderTitle(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count Hausübungen für morgen',
+      one: '1 Hausübung für morgen',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get homeworkReminderChannel => 'Hausübungen';
+
+  @override
+  String get shareImage => 'Als Bild teilen';
+
+  @override
+  String get statsTitle => 'Statistik';
+
+  @override
+  String get statsLoading =>
+      'Lade alle Wochen seit Schulbeginn. Das dauert beim ersten Mal etwas.';
+
+  @override
+  String statsSummary(int total, int cancelled, int substituted) {
+    return '$total Stunden bisher, $cancelled entfallen, $substituted suppliert';
+  }
+
+  @override
+  String get statsHint => 'Seit Schulbeginn, aus deinem Stundenplan.';
+
+  @override
+  String get statsPerSubject => 'Stunden pro Fach';
+
+  @override
+  String statsSubjectChanges(int cancelled, int substituted) {
+    return '$cancelled entfallen · $substituted suppliert';
+  }
+
+  @override
+  String get statsCancelledPerMonth => 'Entfall pro Monat';
+
+  @override
+  String get statsSubstitutedPerMonth => 'Supplierungen pro Monat';
+
+  @override
+  String get statsAbsencesPerMonth => 'Fehlstunden pro Monat';
+
+  @override
+  String get deviceCalendar => 'In den Handy-Kalender eintragen';
+
+  @override
+  String get deviceCalendarHint =>
+      'Eigener Kalender „Untis+“ mit den nächsten 4 Wochen, wird bei jeder Aktualisierung erneuert. Ausschalten löscht ihn.';
+
+  @override
+  String get settingsDesktop => 'Desktop';
+
+  @override
+  String get desktopTray =>
+      'Im Infobereich weiterlaufen und mit dem System starten';
+
+  @override
+  String get desktopTrayHint =>
+      'Schließen versteckt das Fenster. Das Symbol zeigt die aktuelle und nächste Stunde.';
+
+  @override
+  String get trayOpen => 'Öffnen';
+
+  @override
+  String get trayQuit => 'Beenden';
 }

@@ -369,7 +369,11 @@ class _LessonRow extends ConsumerWidget {
                         if (status != null)
                           Padding(
                             padding: const EdgeInsets.only(top: 2),
-                            child: Row(
+                            child: FittedBox(
+                              fit: .scaleDown,
+                              alignment: .centerLeft,
+                              child: Row(
+                              mainAxisSize: .min,
                               children: [
                                 Icon(
                                   status.icon,
@@ -388,6 +392,7 @@ class _LessonRow extends ConsumerWidget {
                                   ),
                                 ),
                               ],
+                            ),
                             ),
                           ),
                         if (compact)
@@ -420,6 +425,20 @@ class _LessonRow extends ConsumerWidget {
                               ],
                             ),
                           ),
+                        ValueListenableBuilder(
+                          valueListenable: lessonNotes,
+                          builder: (context, notes, _) => switch (notes[noteKey(lesson)]) {
+                            final note? => Padding(
+                                padding: const EdgeInsets.only(top: 2),
+                                child: Row(crossAxisAlignment: .start, children: [
+                                  const Icon(Icons.sticky_note_2_outlined, size: 16),
+                                  const SizedBox(width: 4),
+                                  Expanded(child: Text(note, maxLines: 2, overflow: .ellipsis)),
+                                ]),
+                              ),
+                            _ => const SizedBox.shrink(),
+                          },
+                        ),
                         // The lesson that is running: how far along it is.
                         if (running)
                           Padding(

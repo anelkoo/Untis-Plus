@@ -8,7 +8,9 @@ import '../../core/l10n/app_localizations.dart';
 import '../absences/absences_screen.dart';
 import '../../core/settings.dart';
 import '../auth/presentation/auth_providers.dart';
+import '../rooms/free_rooms_screen.dart';
 import '../settings/settings_screen.dart';
+import '../stats/stats_screen.dart';
 import '../timetable/presentation/timetable_providers.dart';
 
 /// Burger button for every tab's app bar. The drawer belongs to the shell, the outermost Scaffold.
@@ -56,6 +58,16 @@ class MoreDrawer extends ConsumerWidget {
             leading: const Icon(Icons.event_busy_outlined),
             title: Text(l.absencesTitle),
             onTap: () => open(const AbsencesScreen()),
+          ),
+          ListTile(
+            leading: const Icon(Icons.bar_chart),
+            title: Text(l.statsTitle),
+            onTap: () => open(const StatsScreen()),
+          ),
+          ListTile(
+            leading: const Icon(Icons.meeting_room_outlined),
+            title: Text(l.freeRooms),
+            onTap: () => open(const FreeRoomsScreen()),
           ),
           ListTile(
             leading: const Icon(Icons.event_outlined),

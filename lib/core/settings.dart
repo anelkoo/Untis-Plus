@@ -10,7 +10,9 @@ import 'data_dir.dart';
 
 /// Look toggles from the settings screen.
 /// [nextDaySummary] is not a look but saved with them: an evening notification about tomorrow.
-enum Look { sameColor, modernCards, hideNowNext, mergeOverBreaks, glass, nextDaySummary }
+/// [desktopTray]: tray icon, hide on close, start with the system. [deviceCalendar]: copy my
+/// lessons into the phone's calendar. [homeworkReminder] too: an evening notification about homework due tomorrow.
+enum Look { sameColor, modernCards, hideNowNext, mergeOverBreaks, glass, nextDaySummary, homeworkReminder, desktopTray, deviceCalendar }
 
 /// Things whose colour the user can change. A slot without an entry keeps its default.
 enum Slot { accent, lessonBackground, exam, substitution, roomChange, cancelled, irregular, holiday }
@@ -23,6 +25,14 @@ final colors = ValueNotifier<Map<Slot, Color>>({});
 /// Zoom of the week grid: 1 fits the screen, up to [maxZoom] times taller.
 final weekZoom = ValueNotifier<double>(1);
 const maxZoom = 3.0;
+
+/// Homework the user ticked off in this app (ids), and their own notes per lesson (see [noteKey]).
+/// Both stay on this device; WebUntis never sees them.
+final doneHomework = ValueNotifier<Set<int>>({});
+final lessonNotes = ValueNotifier<Map<String, String>>({});
+
+/// True once the user picked "don't show again" on the saved-on-this-device hint.
+var localHintOff = false;
 
 /// The day/week choice from last time; null until the user has picked one.
 bool? savedWeekMode;
@@ -63,18 +73,51 @@ Future<void> loadSettings() async {
   } on Object {
     // See above.
   }
+  try {
+    doneHomework.value = {for (final id in jsonDecode(await (await _file('done')).readAsString()) as List) (id as num).toInt()};
+  } on Object {
+    // See above.
+  }
+  try {
+    lessonNotes.value = (jsonDecode(await (await _file('notes')).readAsString()) as Map).cast<String, String>();
+  } on Object {
+    // See above.
+  }
+  try {
+    localHintOff = jsonDecode(await (await _file('localhint')).readAsString()) as bool;
+  } on Object {
+    // See above.
+  }
+}
+
+Future<void> toggleHomeworkDone(int id) async {
+  doneHomework.value = doneHomework.value.contains(id) ? ({...doneHomework.value}..remove(id)) : {...doneHomework.value, id};
+  await _save('done', doneHomework.value.toList());
+}
+
+/// An empty [text] removes the note.
+Future<void> setLessonNote(String key, String text) async {
+  lessonNotes.value = {...lessonNotes.value}..remove(key);
+  if (text.trim().isNotEmpty) lessonNotes.value = {...lessonNotes.value, key: text.trim()};
+  await _save('notes', lessonNotes.value);
+}
+
+Future<void> hideLocalHint() {
+  localHintOff = true;
+  return _save('localhint', true);
 }
 
 /// The day ("2026-12-10") the last next-day summary was about, so each day is told once.
-Future<String?> summarySentFor() async {
+/// [name] picks which reminder: 'summary' (default) or 'homework'.
+Future<String?> summarySentFor([String name = 'summary']) async {
   try {
-    return jsonDecode(await (await _file('summary')).readAsString()) as String;
+    return jsonDecode(await (await _file(name)).readAsString()) as String;
   } on Object {
     return null;
   }
 }
 
-Future<void> saveSummarySentFor(String day) => _save('summary', day);
+Future<void> saveSummarySentFor(String day, [String name = 'summary']) => _save(name, day);
 
 Future<void> saveWeekMode(bool week) {
   savedWeekMode = week;

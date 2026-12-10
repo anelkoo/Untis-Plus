@@ -16,7 +16,13 @@
   "signOut": "Sign out",
   "signedInAs": "Signed in as {user}",
   "lastUpdated": "Updated {time}",
-  "@lastUpdated": { "placeholders": { "time": { "type": "String" } } },
+  "@lastUpdated": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
   "noLessons": "No lessons this week.",
   "previousWeek": "Previous week",
   "nextWeek": "Next week",
@@ -45,12 +51,27 @@
   "roomSearchHint": "Room name",
   "noRoomsFound": "No room found.",
   "allRoomsLabel": "All rooms",
-  "otherTimetables": "Other timetable",
+  "otherTimetables": "Other timetables",
   "ownTimetable": "Your timetable",
-  "breakLabel": "Free {from} to {to}",
-  "@breakLabel": {"placeholders": {"from": {"type": "String"}, "to": {"type": "String"}}},
+  "breakLabel": "Free from {from} to {to}",
+  "@breakLabel": {
+    "placeholders": {
+      "from": {
+        "type": "String"
+      },
+      "to": {
+        "type": "String"
+      }
+    }
+  },
   "timetableOf": "Timetable {name}",
-  "@timetableOf": {"placeholders": {"name": {"type": "String"}}},
+  "@timetableOf": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
   "classSearch": "Find a class",
   "classSearchHint": "Class name",
   "noClassesFound": "No class found.",
@@ -64,7 +85,7 @@
   "absenceNotExcused": "Not excused",
   "changesTitle": "Timetable changed",
   "changeCancelled": "{lesson}: cancelled",
-  "changeSubstitution": "{lesson}: substitute {teacher}",
+  "changeSubstitution": "{lesson}: substituted by {teacher}",
   "changeRoom": "{lesson}: now in {room}",
   "changeExam": "{lesson}: exam",
   "changeAdded": "{lesson}: extra lesson",
@@ -73,10 +94,10 @@
   "moreOptions": "More options",
   "lookSameColor": "Simple design (one colour for all lessons)",
   "lookModern": "Modern lesson design (stripe instead of filled cards)",
-  "lookMergeBreaks": "Join identical lessons with a break of up to 15 minutes",
+  "lookMergeBreaks": "Join identical lessons separated by a break of up to 15 minutes",
   "settingsNotifications": "Notifications",
   "lookNextDay": "Evening message about the next day",
-  "lookNextDayHint": "From 5 pm: regular lessons, test, cancelled, substitution or room change",
+  "lookNextDayHint": "From 5 pm: regular lessons, or any tests, cancellations, substitutions and room changes",
   "nextDayTitle": "Tomorrow, {day}",
   "nextDayChannel": "Next day",
   "nextDayRegular": "Regular lessons, no changes",
@@ -116,18 +137,65 @@
   "navHomework": "Homework",
   "navTests": "Tests",
   "navMore": "More",
-  "homeworkNone": "No homework in sight.",
+  "homeworkNone": "No homework coming up.",
   "homeworkOverdue": "Overdue",
   "homeworkToday": "Today",
   "homeworkTomorrow": "Tomorrow",
   "homeworkWeek": "This week",
   "homeworkLater": "Later",
   "homeworkDone": "Done",
-  "testsNone": "No tests in sight.",
+  "testsNone": "No tests coming up.",
   "errorNetwork": "Can't reach WebUntis. Check your internet connection.",
   "errorWrongCredentials": "Wrong username or password.",
   "errorAuthExpired": "Your session expired. Sign in again.",
   "errorSchoolNotFound": "WebUntis no longer knows this school. Search for it again.",
   "errorNoPermission": "Your school doesn't share this data.",
-  "errorServer": "WebUntis reported an error: {message}"
+  "errorServer": "WebUntis reported an error: {message}",
+  "localHintTitle": "Saved on this device only",
+  "localHintText": "Ticked-off homework and your own notes are saved on this device only. WebUntis and your teachers can't see them. Deleting the app removes them.",
+  "dontShowAgain": "Don't show again",
+  "homeworkMarkDone": "Tick off as done",
+  "homeworkMarkOpen": "Mark as open again",
+  "noteLabel": "Note",
+  "noteAdd": "Add note",
+  "noteHint": "e.g. bring a calculator",
+  "noteSave": "Save",
+  "noteDelete": "Delete",
+  "freeRooms": "Free rooms",
+  "freeRoomsHint": "Rooms without a lesson according to every class timetable. Rooms not used at all this week are missing.",
+  "freeRoomsAt": "{day}, {time}",
+  "freeRoomsUntil": "free until {time}",
+  "freeRoomsRestOfDay": "free for the rest of the school day",
+  "freeRoomsNone": "No room is free at this time.",
+  "freeRoomsNoLessons": "No lessons on this day.",
+  "freeRoomsPickTime": "Pick another time",
+  "settingsAbout": "About",
+  "privacyTitle": "Privacy",
+  "privacyText": "Untis+ has no server of its own, no ads and no tracking.\n\nYour sign-in details are stored encrypted on this device (Keychain or Android Keystore) and are only sent to your school's WebUntis server.\n\nThe school search sends the name you type to mobile.webuntis.com.\n\nTimetable, homework, tests and absences come from your school and are cached on this device so the app works offline.\n\nTicked-off homework, your notes, settings and the error log stay on this device. The error log only leaves it if you share it yourself.\n\nSigning out deletes your sign-in details. Deleting the app removes everything.",
+  "errorLog": "Error log",
+  "errorLogHint": "Crashes are recorded on this device only. You can share them, for example in a GitHub issue.",
+  "errorLogShare": "Share error log",
+  "errorLogEmpty": "No errors recorded so far.",
+  "errorLogClear": "Clear error log",
+  "homeworkReminder": "Evening homework reminder",
+  "homeworkReminderHint": "From 5 pm, when something is due tomorrow",
+  "homeworkReminderTitle": "{count, plural, =1{1 homework due tomorrow} other{{count} homework tasks due tomorrow}}",
+  "homeworkReminderChannel": "Homework",
+  "shareImage": "Share as image",
+  "statsTitle": "Statistics",
+  "statsLoading": "Loading every week since the start of the school year. This takes a moment the first time.",
+  "statsSummary": "{total} lessons so far, {cancelled} cancelled, {substituted} with a substitute",
+  "statsHint": "Since the start of the school year, from your timetable.",
+  "statsPerSubject": "Lessons per subject",
+  "statsSubjectChanges": "{cancelled} cancelled · {substituted} substituted",
+  "statsCancelledPerMonth": "Cancellations per month",
+  "statsSubstitutedPerMonth": "Substitutions per month",
+  "statsAbsencesPerMonth": "Missed lessons per month",
+  "deviceCalendar": "Add to the phone's calendar",
+  "deviceCalendarHint": "Its own \"Untis+\" calendar with the next 4 weeks, renewed on every refresh. Turning it off deletes it.",
+  "settingsDesktop": "Desktop",
+  "desktopTray": "Keep running in the tray and start with the system",
+  "desktopTrayHint": "Closing hides the window. The icon shows the current and next lesson.",
+  "trayOpen": "Open",
+  "trayQuit": "Quit"
 }

@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../core/adaptive_sheet.dart';
 import '../../../core/l10n/app_localizations.dart';
+import '../../../core/local_hint.dart';
 import '../../../core/settings.dart';
 import '../../homework/lesson_homework.dart';
 import '../domain/lesson.dart';
@@ -131,6 +132,39 @@ String lessonTitle(Lesson l, {bool long = false}) {
       .join(', ');
 }
 
+/// Where the user's own note for [lesson] is stored: subject and start, so it survives a refresh.
+String noteKey(Lesson lesson) => '${lessonTitle(lesson)}@${lesson.start.toIso8601String()}';
+
+/// Asks for the note text; an empty text removes the note.
+Future<void> editLessonNote(BuildContext context, Lesson lesson) async {
+  final l = AppLocalizations.of(context);
+  final key = noteKey(lesson);
+  final controller = TextEditingController(text: lessonNotes.value[key] ?? '');
+  final saved = await showDialog<String>(
+    context: context,
+    builder: (context) => AlertDialog(
+      title: Text(l.noteLabel),
+      content: TextField(
+        controller: controller,
+        autofocus: true,
+        maxLines: 4,
+        minLines: 1,
+        textCapitalization: .sentences,
+        decoration: InputDecoration(hintText: l.noteHint),
+      ),
+      actions: [
+        if (lessonNotes.value.containsKey(key))
+          TextButton(onPressed: () => Navigator.pop(context, ''), child: Text(l.noteDelete)),
+        FilledButton(onPressed: () => Navigator.pop(context, controller.text), child: Text(l.noteSave)),
+      ],
+    ),
+  );
+  controller.dispose();
+  if (saved == null) return;
+  await setLessonNote(key, saved);
+  if (saved.trim().isNotEmpty && context.mounted) await showLocalHint(context);
+}
+
 String joinNames(List<Named> names) => names.map((n) => n.name).join(', ');
 
 String timeRange(Lesson l, String locale) =>
@@ -222,6 +256,15 @@ void showLessonDetails(BuildContext context, Lesson lesson) {
                     subtitle: Text(l.navHomework),
                   ),
               ],
+            ),
+          ),
+          ValueListenableBuilder(
+            valueListenable: lessonNotes,
+            builder: (context, notes, _) => ListTile(
+              leading: const Icon(Icons.sticky_note_2_outlined),
+              title: Text(notes[noteKey(lesson)] ?? l.noteAdd),
+              subtitle: notes.containsKey(noteKey(lesson)) ? Text(l.noteLabel) : null,
+              onTap: () => editLessonNote(context, lesson),
             ),
           ),
         ],
