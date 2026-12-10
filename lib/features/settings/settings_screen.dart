@@ -57,6 +57,14 @@ class SettingsScreen extends StatelessWidget {
           ),
         );
 
+    Widget lookSwitches(List<(Look, String)> options) => ValueListenableBuilder(
+          valueListenable: look,
+          builder: (context, on, _) => Column(children: [
+            for (final (option, label) in options)
+              SwitchListTile(value: on.contains(option), onChanged: (_) => toggleLook(option), title: Text(label)),
+          ]),
+        );
+
     return Scaffold(
       appBar: AppBar(title: Text(l.settings)),
       body: ListView(
@@ -67,19 +75,22 @@ class SettingsScreen extends StatelessWidget {
             title: Text(l.appTitle),
           ),
           header(l.settingsLook),
-          ValueListenableBuilder(
-            valueListenable: look,
-            builder: (context, on, _) => Column(children: [
-              for (final (option, label) in [
-                (Look.sameColor, l.lookSameColor),
-                (Look.modernCards, l.lookModern),
-                (Look.hideNowNext, l.lookHideNowNext),
-                (Look.mergeOverBreaks, l.lookMergeBreaks),
-                (Look.glass, l.lookGlass),
-              ])
-                SwitchListTile(value: on.contains(option), onChanged: (_) => toggleLook(option), title: Text(label)),
-            ]),
-          ),
+          lookSwitches([
+            (Look.glass, l.lookGlass),
+            (Look.modernCards, l.lookModern),
+            (Look.sameColor, l.lookSameColor),
+          ]),
+          header(l.settingsColors),
+          colorTile(Slot.accent),
+          header(l.settingsLessonColors),
+          for (final s in [Slot.lessonBackground, Slot.exam, Slot.substitution, Slot.roomChange, Slot.cancelled, Slot.irregular]) colorTile(s),
+          header(l.colorHoliday),
+          colorTile(Slot.holiday),
+          header(l.navTimetable),
+          lookSwitches([
+            (Look.hideNowNext, l.lookHideNowNext),
+            (Look.mergeOverBreaks, l.lookMergeBreaks),
+          ]),
           header(l.settingsNotifications),
           ValueListenableBuilder(
             valueListenable: look,
@@ -90,12 +101,6 @@ class SettingsScreen extends StatelessWidget {
               subtitle: Text(l.lookNextDayHint),
             ),
           ),
-          header(l.settingsColors),
-          colorTile(Slot.accent),
-          header(l.settingsLessonColors),
-          for (final s in [Slot.lessonBackground, Slot.exam, Slot.substitution, Slot.roomChange, Slot.cancelled, Slot.irregular]) colorTile(s),
-          header(l.colorHoliday),
-          colorTile(Slot.holiday),
         ],
       ),
     );

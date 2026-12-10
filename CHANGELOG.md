@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.3.10 (2026-12-10)
+
+### Changed
+- Settings are grouped: all look switches together under Appearance, then colours, then a new Timetable group (hide Now/Next, join lessons across breaks), then notifications.
+- Glass design scrolls more smoothly on phones: lesson cards no longer each run their own blur.
+
 ## 0.3.9 (2026-12-09)
 
 ### Added

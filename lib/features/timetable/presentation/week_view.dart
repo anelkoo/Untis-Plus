@@ -7,7 +7,6 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../core/l10n/app_localizations.dart';
 import '../../../core/settings.dart';
-import '../../../core/theme/app_theme.dart';
 import '../../homework/lesson_homework.dart';
 import '../domain/day_layout.dart';
 import '../domain/lesson.dart';
@@ -468,7 +467,7 @@ class _LessonCard extends ConsumerWidget {
       button: true,
       label: semanticsLabel(l, lesson, locale),
       excludeSemantics: true,
-      child: glassBlur(radius: BorderRadius.circular(6), Material(
+      child: Material(
         color: colors.background,
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(6),
@@ -541,7 +540,7 @@ class _LessonCard extends ConsumerWidget {
             ),
           ),
         ),
-      )),
+      ),
     );
   }
 }
