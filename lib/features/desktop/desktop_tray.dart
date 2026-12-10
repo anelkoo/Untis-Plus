@@ -3,7 +3,6 @@ import 'dart:io';
 
 import 'package:flutter/foundation.dart';
 import 'package:intl/intl.dart';
-import 'package:launch_at_startup/launch_at_startup.dart';
 import 'package:tray_manager/tray_manager.dart';
 import 'package:window_manager/window_manager.dart';
 
@@ -104,9 +103,26 @@ class _Tray with TrayListener, WindowListener {
 
 _Tray? _tray;
 
-/// The system's start-with-login entry for this app, opening hidden in the tray.
-LaunchAtLogin? _autostart() =>
-    LaunchAtLogin.createWithIdAndDisplayName('at.anelkoo.untis_plus', 'Untis+')?..setProgram(Platform.resolvedExecutable, [minimizedArg]);
+/// Start with the login, hidden in the tray: a Run entry in the Windows registry, an
+/// autostart .desktop file on Linux. macOS is left out (it needs a signed login item).
+Future<void> _setAutostart(bool on) async {
+  final exe = Platform.resolvedExecutable;
+  if (Platform.isWindows) {
+    const key = r'HKCU\Software\Microsoft\Windows\CurrentVersion\Run';
+    await Process.run('reg', on
+        ? ['add', key, '/v', 'Untis+', '/t', 'REG_SZ', '/d', '"$exe" $minimizedArg', '/f']
+        : ['delete', key, '/v', 'Untis+', '/f']);
+  } else if (Platform.isLinux) {
+    final home = Platform.environment['XDG_CONFIG_HOME'] ?? '${Platform.environment['HOME']}/.config';
+    final file = File('$home/autostart/untis-plus.desktop');
+    if (on) {
+      await file.parent.create(recursive: true);
+      await file.writeAsString('[Desktop Entry]\nType=Application\nName=Untis+\nExec="$exe" $minimizedArg\nX-GNOME-Autostart-enabled=true\n');
+    } else if (await file.exists()) {
+      await file.delete();
+    }
+  }
+}
 
 /// Before runApp on desktop: the window, and the tray when the setting is on.
 Future<void> initDesktop(List<String> args) async {
@@ -131,11 +147,11 @@ Future<void> applyDesktopTray(bool on) async {
     if (on) {
       _tray ??= _Tray();
       await _tray!.start();
-      _autostart()?.enable();
+      await _setAutostart(true);
     } else {
       await _tray?.stop();
       _tray = null;
-      _autostart()?.disable();
+      await _setAutostart(false);
     }
   } on Object {
     // Best effort, see initDesktop.
