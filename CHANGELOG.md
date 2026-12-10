@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.4.1 (2026-12-10)
+
+First published build of the 0.4 features (the 0.4.0 build failed, see that section for everything new).
+
+### Fixed
+- Android build: the phone calendar now uses a calendar library that still builds.
+- Linux build and tests: starting with the system no longer needs an extra native library.
+
 ## 0.4.0 (2026-12-10)
 
 ### Added
